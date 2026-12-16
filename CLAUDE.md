@@ -313,10 +313,65 @@ measured.
 
 ---
 
-## 13. Notes added at Bishow's request
+## 13. Notes added at Bishow's request (by the project session)
 
-- **16 Dec 2026, D3 (models): Claude only for now; Claude + Ollama later.** Bishow plans to add a local model
-  via **Ollama**, measured on the same eval as Claude (accuracy vs latency vs $), once he works from his
-  **home PC**, which he says meets Ollama's hardware requirements. His current PC (Ryzen 5 5600GT, integrated
-  graphics) has no GPU that Ollama supports on Windows. Keep every model call behind one small module so
-  Ollama becomes a second implementation, not a rewrite. See `docs/decisions/0003-models-claude-first.md`.
+### 13.1 Where we stopped (16 Dec 2026). Read this before anything else.
+
+- **M0 is built and tested** but not closed. Olist is loaded in Postgres 18 (Docker) with a SELECT-only role;
+  22 tests pass; ADRs 0001–0004 exist. Committed and pushed as `d0a4e9d`. Detail: `STATUS.md`,
+  `docs/JOURNAL.md`.
+- **Bishow chose D1 (Olist), D2 (Postgres in Docker) and D4 (plain Python + Pydantic) by picking the
+  recommended option before anyone had explained what they were.** He said so: he didn't know what Olist
+  or Pydantic was. Those three ADRs are marked *provisional*. D3 (Claude now, Ollama later) is his own call,
+  in his own words.
+- **A teaching session had just started.** He was given plain explanations of all three choices (summary in
+  `docs/JOURNAL.md`, 16 Dec, "Later the same day") and two tasks, still unanswered:
+  1. Run the two "orders in Nov 2017" queries himself: 7,544 by purchase date vs 4,670 by delivery date.
+  2. Now that he understands D1, D2 and D4, confirm or change each one, with one sentence per choice on why,
+     in his own words.
+- **Next session, in this order:** (1) the identity check (§3); (2) pick the teaching up from those two tasks;
+  (3) write his reasons into ADRs 0001, 0002 and 0004 and remove "provisional", or rework a decision if he
+  changes it; (4) teach the read-only role and the checksums, then ask the 3 M0 questions in `docs/LEARNING.md`;
+  (5) mark M0 ready for mentor review. **M1 does not start before that.**
+
+### 13.2 Setting up on the home PC (from 17 Dec 2026)
+
+Needs git, Docker Desktop and [uv](https://docs.astral.sh/uv/). In PowerShell:
+
+```powershell
+git clone https://github.com/bishowlamichhane/Text-to-SQL-with-Clarification-Engine.git
+cd Text-to-SQL-with-Clarification-Engine
+git config user.name "bishowlamichhane"                 # a clone does not copy the identity:
+git config user.email "lamichhanebisho4545@gmail.com"   # set it for this repo, every new clone
+cp .env.example .env
+docker compose up -d --wait
+uv run python -m t2s.db.load_olist                      # downloads Olist and loads it (~40 s)
+uv run python -m pytest                                 # expect: 22 passed
+```
+
+- The Smart App Control workaround (venv on `C:`, local `.vscode/settings.json`) was for the **first PC
+  only**. Don't add it at home unless you see "An Application Control policy has blocked this file"
+  (README, Windows note).
+- `.env` and `data/raw/` are never committed, so the home PC needs the steps above even though the code is on
+  GitHub.
+
+### 13.3 How to work with Bishow (learned 16 Dec)
+
+- **Teach from the ground up and check, don't assume.** His production AI experience (§0, §4) is real, but the
+  names of Python data tools and datasets may be new to him: on 16 Dec he didn't know Olist or Pydantic.
+  Explain one concept at a time in plain words, use an example from this project's own data, give him a
+  command to run himself, then ask him to say it back.
+- **Teach before asking for a decision.** Don't hand him a multiple-choice decision about things he hasn't
+  been taught. On 16 Dec that produced choices he couldn't explain.
+- **Terminal:** give PowerShell commands and say which terminal to use (Cursor terminal panel → the arrow next
+  to `+` → PowerShell). He once ran a PowerShell command in an MSYS2 bash terminal.
+- He wants to be guided step by step: say what to do, in order, and what he should see.
+
+### 13.4 D3 (models): Claude only for now; Claude + Ollama later
+
+Bishow plans to add a local model via **Ollama**, measured on the same eval as Claude (accuracy vs latency
+vs $), on his **home PC**, which he says meets Ollama's hardware requirements. Check its GPU against
+<https://docs.ollama.com/gpu> when we get there (after the M2 baseline). The first PC (Ryzen 5 5600GT,
+integrated graphics) has no GPU that Ollama supports on Windows. Keep every model call behind one small
+module, so Ollama becomes a second implementation, not a rewrite. See
+`docs/decisions/0003-models-claude-first.md`.

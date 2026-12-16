@@ -1,6 +1,6 @@
 # 0001. Dataset: Olist Brazilian e-commerce (D1)
 
-- **Status:** Accepted
+- **Status:** Provisional. Bishow picked the recommended option on 2026-12-16 before it had been explained to him; he will confirm or change it once taught (CLAUDE.md §13.1)
 - **Date:** 2026-12-16
 - **Decided by:** Bishow
 

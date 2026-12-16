@@ -4,13 +4,17 @@ _Updated 2026-12-16 by the project session. Rules: CLAUDE.md §11._
 
 ## Current milestone
 
-**M0: Foundations.** Code, database and ADRs are done and tested. Waiting on Bishow: his reasons in 3 ADRs,
-his answers to the M0 questions, and the first commit.
+**M0: Foundations.** Code, database and ADRs are done, tested, committed and pushed (`d0a4e9d`). Not closed:
+D1, D2 and D4 are **provisional** (Bishow picked them before they were explained; teaching is under way), and
+the 3 M0 questions are unanswered. **Bishow continues on his home PC from 17 Dec:** setup and next steps are
+in CLAUDE.md §13.
 
 ## Done since last review (Review 0)
 
-- **D1–D4 decided by Bishow**, after options with verified facts: Olist, PostgreSQL 18 in Docker, Claude now
-  (Ollama later), plain Python + Pydantic. ADRs in [docs/decisions/](docs/decisions/README.md).
+- **D1–D4:** options with verified facts, then Bishow chose Olist, PostgreSQL 18 in Docker, Claude now (Ollama
+  later), plain Python + Pydantic. D3 is his own call in his own words. D1, D2 and D4 are provisional: he said
+  afterwards he didn't know what Olist or Pydantic was, so he'll confirm or change them once taught. ADRs in
+  [docs/decisions/](docs/decisions/README.md).
 - **Olist profiled before deciding.** Real, measured ambiguity: "orders in Nov 2017" is 7,544 by purchase date
   vs 4,670 by delivery date ([output](docs/research/2026-12-16-olist-profile.txt)).
 - **Repo skeleton:** `pyproject.toml` (uv, Python 3.12), `src/t2s/`, `tests/`, `.gitignore`,
@@ -31,9 +35,11 @@ his answers to the M0 questions, and the first commit.
 
 None yet: the eval set is M1.
 
-## How to run on Bishow's PC
+## How to run
 
-Smart App Control is on and blocks unsigned files in a venv on `D:` (details in
+**Home PC (from 17 Dec):** CLAUDE.md §13.2 (clone, set the repo identity, then the 3 setup commands).
+
+**First PC:** Smart App Control is on and blocks unsigned files in a venv on `D:` (details in
 [docs/JOURNAL.md](docs/JOURNAL.md)). Bishow keeps the project on `D:` (decided 2026-12-16); only the venv lives
 on `C:`. Cursor terminals set this automatically through `.vscode/settings.json` (local, gitignored). Check with
 `echo $env:UV_PROJECT_ENVIRONMENT`; if it prints nothing, run the first line below by hand.
@@ -47,8 +53,15 @@ uv run python -m pytest
 
 ## Open questions for Bishow
 
-1. **Your reasons, in your own words**, for D1 (ADR 0001), D2 (ADR 0002) and D4 (ADR 0004): one or two
-   sentences each. D3 already has yours.
+1. **Teaching tasks, open since 16 Dec:**
+   (a) Run the two "orders in Nov 2017" queries yourself, in PowerShell, with the database running. Expect
+   **7544** and **4670**: same question, two correct-looking answers.
+   ```powershell
+   docker compose exec db psql -U postgres -d t2s -c "SELECT count(*) FROM olist.orders WHERE order_purchase_timestamp >= '2017-11-01' AND order_purchase_timestamp < '2017-12-01';"
+   docker compose exec db psql -U postgres -d t2s -c "SELECT count(*) FROM olist.orders WHERE order_delivered_customer_date >= '2017-11-01' AND order_delivered_customer_date < '2017-12-01';"
+   ```
+   (b) Now that D1, D2 and D4 have been explained (summary in `docs/JOURNAL.md`, 16 Dec), confirm or change
+   each one, with one sentence on why, in your own words. D3 already has yours.
 2. **Code licence:** I used MIT. Keep it, or do you want another?
 3. ~~Smart App Control: move the repo to `C:`?~~ **Settled 2026-12-16:** the project stays on `D:`; the venv
    lives on `C:`, set automatically in Cursor terminals.
@@ -60,8 +73,9 @@ uv run python -m pytest
 
 ## Open questions for the mentor
 
-1. The fresh-clone check was a simulated clone (no commits exist yet). Please re-run it on a real clone after
-   Bishow's first commit.
+1. My fresh-clone check was simulated (there were no commits then). The first commit, `d0a4e9d`, is now on
+   GitHub, and Bishow's home-PC setup on 17 Dec will be the first real fresh clone; the result goes in the
+   journal. Please re-run it yourself too.
 2. Bishow's PC has Smart App Control on, which blocks a venv on a non-system drive. On `C:` the 3 commands
    work unchanged (verified); on `D:` they need one extra environment variable, documented in the README. Is
    that acceptable for the Windows half of the M0 gate?
@@ -72,12 +86,14 @@ uv run python -m pytest
 
 ### Review 0 (16 Dec 2026)
 
-- **Must-fix 0, no git writes:** done. No commit, push or tag; the work is listed under "Ready to commit".
+- **Must-fix 0, no git writes:** done. The project session made no commit, push or tag. Bishow committed and
+  pushed `d0a4e9d` himself, under the personal identity (checked: no `.env`, no data, no keys in it).
 - **Must-fix 1, identity:** checked at the session start; name and email match CLAUDE.md §3.
-- **Must-fix 2, D1–D4 with Bishow:** done. For each: facts verified (licences, prices, hardware, library
-  APIs; links in each ADR), 3 options with trade-offs and a recommendation, then Bishow chose. 4 ADRs. His
-  reason for D3 is recorded word for word; for D1, D2 and D4 it is marked pending, not written for him. No
-  code depends on anything undecided.
+- **Must-fix 2, D1–D4 with Bishow:** partly done. For each: facts verified (licences, prices, hardware,
+  library APIs; links in each ADR), 3 options with trade-offs and a recommendation, then Bishow chose. 4 ADRs.
+  D3 is his own call, recorded word for word. **D1, D2 and D4 are provisional:** asked for his reasons, he said
+  he didn't know what Olist or Pydantic was, so the choice wasn't yet his own. That was my mistake (I asked
+  before teaching). Teaching has started; he will confirm or change each one with his own reason.
 - **Must-fix 3, STATUS.md and docs/JOURNAL.md:** created.
 - **Should-fix, real ambiguity in the dataset:** followed. Olist was profiled first; the numbers are in ADR 0001.
 - **Should-fix, start the eval set early:** not started. Proposed as Bishow's next step (open question 5).
@@ -85,43 +101,23 @@ uv run python -m pytest
 
 ## Ready to commit
 
-All files below are untracked. `.env` and `data/raw/` are gitignored and must stay out (checked with
-`git check-ignore`). Fill the 3 pending reasons first; then check `git diff --cached` for keys (none expected).
+The first commit (`d0a4e9d`) is pushed. This one hands the project over to the home PC. Files changed:
 
 ```
-.env.example  .gitattributes  .gitignore  .python-version  CLAUDE.md  LICENSE  MENTOR.md  README.md
-STATUS.md  docker-compose.yml  pyproject.toml  uv.lock
-data/README.md
-docs/JOURNAL.md  docs/INTERVIEW.md  docs/LEARNING.md
-docs/decisions/README.md  docs/decisions/0001-dataset-olist.md  docs/decisions/0002-engine-postgresql.md
-docs/decisions/0003-models-claude-first.md  docs/decisions/0004-orchestration-plain-python.md
-docs/research/2026-12-16-olist-profile.txt  scripts/research/profile_olist.py
-src/t2s/__init__.py  src/t2s/config.py  src/t2s/db/__init__.py  src/t2s/db/connect.py
-src/t2s/db/load_olist.py  src/t2s/db/schema.sql
-tests/test_database.py  tests/test_schema_files.py
+CLAUDE.md  STATUS.md  docs/JOURNAL.md
+docs/decisions/README.md  docs/decisions/0001-dataset-olist.md
+docs/decisions/0002-engine-postgresql.md  docs/decisions/0004-orchestration-plain-python.md
 ```
 
-Suggested message:
-
-```
-M0: Olist in Postgres with a read-only role; decisions D1-D4
-
-The project needs real ambiguity and a database that refuses writes on its
-own before any LLM code exists. Olist gives the first: "orders in Nov 2017"
-is 7,544 by purchase date and 4,670 by delivery date. Postgres gives the
-second: a SELECT-only role, tested against 9 kinds of write.
-
-- ADRs 0001-0004: dataset, engine, models, orchestration
-- Loader pins all 9 CSVs by SHA-256 and loads them in one transaction
-- 22 tests: row counts, read-only role, statement timeout
-- data/README.md: source, CC BY-NC-SA 4.0 licence, attribution, quirks
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-```
+Suggested message: `Hand-over to home PC: record where M0 stopped; mark D1, D2, D4 provisional`, with the body:
+"I picked D1, D2 and D4 before they were explained to me, so they stay provisional until I confirm them in my
+own words. CLAUDE.md section 13 tells the next session where we stopped, how to set up the home PC and how to
+teach."
 
 No tag at M0 (the first tag, `v0-baseline`, comes with M2).
 
 ## Ready for mentor review: no
 
-Still needed for M0: (1) Bishow's reasons in ADRs 0001, 0002 and 0004; (2) his answers to the 3 questions in
-[docs/LEARNING.md](docs/LEARNING.md); (3) his first commit under the personal identity. Then this flips to yes.
+Still needed for M0: (1) Bishow confirms or changes D1, D2 and D4, with his own reasons in ADRs 0001, 0002 and
+0004; (2) he answers the 3 questions in [docs/LEARNING.md](docs/LEARNING.md) after being taught those parts;
+(3) a real fresh clone on the home PC works with the documented commands. Then this flips to yes.
