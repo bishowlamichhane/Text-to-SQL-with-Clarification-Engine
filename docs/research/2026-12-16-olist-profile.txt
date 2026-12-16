@@ -1,0 +1,169 @@
+# Olist raw-CSV profile (evidence for ADR 0001, dataset)
+# date: 2026-12-16
+# command: uv run --no-project --python 3.12 --with duckdb python -X utf8 scripts/research/profile_olist.py <csv-folder>
+# duckdb: 2.0.1 | python: 3.12
+# data: Kaggle olistbr/brazilian-ecommerce (CC BY-NC-SA 4.0), downloaded with kagglehub, no credentials, archive 42.6 MB
+# git commit: none yet (repo has no commits)
+
+
+## Row counts
+┌───────────────────────────────────┬─────────┐
+│                 t                 │    n    │
+│              varchar              │  int64  │
+├───────────────────────────────────┼─────────┤
+│ customers                         │   99441 │
+│ geolocation                       │ 1000163 │
+│ order_items                       │  112650 │
+│ order_payments                    │  103886 │
+│ order_reviews                     │   99224 │
+│ orders                            │   99441 │
+│ products                          │   32951 │
+│ sellers                           │    3095 │
+│ product_category_name_translation │      71 │
+└───────────────────────────────────┴─────────┘
+
+
+## Orders columns
+┌───────────────────────────────┬─────────────┬─────────┬─────────┬─────────┬─────────┐
+│          column_name          │ column_type │  null   │   key   │ default │  extra  │
+│            varchar            │   varchar   │ varchar │ varchar │ varchar │ varchar │
+├───────────────────────────────┼─────────────┼─────────┼─────────┼─────────┼─────────┤
+│ order_id                      │ VARCHAR     │ YES     │ NULL    │ NULL    │ NULL    │
+│ customer_id                   │ VARCHAR     │ YES     │ NULL    │ NULL    │ NULL    │
+│ order_status                  │ VARCHAR     │ YES     │ NULL    │ NULL    │ NULL    │
+│ order_purchase_timestamp      │ TIMESTAMP   │ YES     │ NULL    │ NULL    │ NULL    │
+│ order_approved_at             │ TIMESTAMP   │ YES     │ NULL    │ NULL    │ NULL    │
+│ order_delivered_carrier_date  │ TIMESTAMP   │ YES     │ NULL    │ NULL    │ NULL    │
+│ order_delivered_customer_date │ TIMESTAMP   │ YES     │ NULL    │ NULL    │ NULL    │
+│ order_estimated_delivery_date │ TIMESTAMP   │ YES     │ NULL    │ NULL    │ NULL    │
+└───────────────────────────────┴─────────────┴─────────┴─────────┴─────────┴─────────┘
+
+
+## Purchase date range
+┌─────────────────────┬─────────────────────┐
+│        first        │        last         │
+│      timestamp      │      timestamp      │
+├─────────────────────┼─────────────────────┤
+│ 2016-09-04 21:15:19 │ 2018-10-17 17:30:18 │
+└─────────────────────┴─────────────────────┘
+
+
+## Order status mix (does 'orders' include canceled?)
+┌──────────────┬───────┐
+│ order_status │   n   │
+│   varchar    │ int64 │
+├──────────────┼───────┤
+│ delivered    │ 96478 │
+│ shipped      │  1107 │
+│ canceled     │   625 │
+│ unavailable  │   609 │
+│ invoiced     │   314 │
+│ processing   │   301 │
+│ created      │     5 │
+│ approved     │     2 │
+└──────────────┴───────┘
+
+
+## Column ambiguity: orders in Nov 2017 by which date?
+┌─────────────┬─────────────┬────────────┬──────────────┐
+│ by_purchase │ by_approved │ by_shipped │ by_delivered │
+│    int64    │    int64    │   int64    │    int64     │
+├─────────────┼─────────────┼────────────┼──────────────┤
+│        7544 │        7395 │       6637 │         4670 │
+└─────────────┴─────────────┴────────────┴──────────────┘
+
+
+## Vocabulary ambiguity: 'revenue' for orders purchased in Nov 2017
+┌─────────────┬────────────────────┬───────────┬────────────────────────────┐
+│ items_price │ price_plus_freight │ payments  │ items_price_delivered_only │
+│   double    │       double       │  double   │           double           │
+├─────────────┼────────────────────┼───────────┼────────────────────────────┤
+│  1010271.37 │         1179143.77 │ 1194882.8 │                  987765.37 │
+└─────────────┴────────────────────┴───────────┴────────────────────────────┘
+
+
+## Entity ambiguity: how many customers?
+┌──────────────┬───────────────┐
+│ customer_ids │ unique_people │
+│    int64     │     int64     │
+├──────────────┼───────────────┤
+│        99441 │         96096 │
+└──────────────┴───────────────┘
+
+
+## Join-path ambiguity: order items where seller state != customer state
+┌────────┬─────────────┬─────────────────┐
+│ items  │ cross_state │ pct_cross_state │
+│ int64  │    int64    │     double      │
+├────────┼─────────────┼─────────────────┤
+│ 112650 │       71894 │            63.8 │
+└────────┴─────────────┴─────────────────┘
+
+
+## Join-path ambiguity: 'sales in SP' by seller state vs customer state
+┌─────────────────┬───────────────────┐
+│ by_seller_state │ by_customer_state │
+│     double      │      double       │
+├─────────────────┼───────────────────┤
+│      8753396.21 │        5202955.05 │
+└─────────────────┴───────────────────┘
+
+
+## Payments: orders paid in more than one payment row; payment types
+┌──────────────────────┬───────────────────────────────────────────────────────┐
+│ orders_multi_payment │                     payment_types                     │
+│        int64         │                        varchar                        │
+├──────────────────────┼───────────────────────────────────────────────────────┤
+│                 2961 │ not_defined, credit_card, voucher, debit_card, boleto │
+└──────────────────────┴───────────────────────────────────────────────────────┘
+
+
+## Value ambiguity: city names that exist in more than one state
+┌────────────────────────────┐
+│ city_names_in_2plus_states │
+│           int64            │
+├────────────────────────────┤
+│                        163 │
+└────────────────────────────┘
+
+
+## Category names are Portuguese; translation coverage
+┌────────────┬────────────┐
+│ categories │ translated │
+│   int64    │   int64    │
+├────────────┼────────────┤
+│         73 │         71 │
+└────────────┴────────────┘
+
+
+## Products columns (is there any cost column? -> 'profit' is unanswerable)
+┌────────────────────────────┬─────────────┬─────────┬─────────┬─────────┬─────────┐
+│        column_name         │ column_type │  null   │   key   │ default │  extra  │
+│          varchar           │   varchar   │ varchar │ varchar │ varchar │ varchar │
+├────────────────────────────┼─────────────┼─────────┼─────────┼─────────┼─────────┤
+│ product_id                 │ VARCHAR     │ YES     │ NULL    │ NULL    │ NULL    │
+│ product_category_name      │ VARCHAR     │ YES     │ NULL    │ NULL    │ NULL    │
+│ product_name_lenght        │ BIGINT      │ YES     │ NULL    │ NULL    │ NULL    │
+│ product_description_lenght │ BIGINT      │ YES     │ NULL    │ NULL    │ NULL    │
+│ product_photos_qty         │ BIGINT      │ YES     │ NULL    │ NULL    │ NULL    │
+│ product_weight_g           │ BIGINT      │ YES     │ NULL    │ NULL    │ NULL    │
+│ product_length_cm          │ BIGINT      │ YES     │ NULL    │ NULL    │ NULL    │
+│ product_height_cm          │ BIGINT      │ YES     │ NULL    │ NULL    │ NULL    │
+│ product_width_cm           │ BIGINT      │ YES     │ NULL    │ NULL    │ NULL    │
+└────────────────────────────┴─────────────┴─────────┴─────────┴─────────┴─────────┘
+
+
+## Order items columns
+┌─────────────────────┬─────────────┬─────────┬─────────┬─────────┬─────────┐
+│     column_name     │ column_type │  null   │   key   │ default │  extra  │
+│       varchar       │   varchar   │ varchar │ varchar │ varchar │ varchar │
+├─────────────────────┼─────────────┼─────────┼─────────┼─────────┼─────────┤
+│ order_id            │ VARCHAR     │ YES     │ NULL    │ NULL    │ NULL    │
+│ order_item_id       │ BIGINT      │ YES     │ NULL    │ NULL    │ NULL    │
+│ product_id          │ VARCHAR     │ YES     │ NULL    │ NULL    │ NULL    │
+│ seller_id           │ VARCHAR     │ YES     │ NULL    │ NULL    │ NULL    │
+│ shipping_limit_date │ TIMESTAMP   │ YES     │ NULL    │ NULL    │ NULL    │
+│ price               │ DOUBLE      │ YES     │ NULL    │ NULL    │ NULL    │
+│ freight_value       │ DOUBLE      │ YES     │ NULL    │ NULL    │ NULL    │
+└─────────────────────┴─────────────┴─────────┴─────────┴─────────┴─────────┘
+

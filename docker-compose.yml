@@ -1,0 +1,27 @@
+# Postgres holding the Olist data.
+#   Start:  docker compose up -d --wait     (waits until the health check passes)
+#   Stop:   docker compose down             (data is kept in the "pgdata" volume)
+#   Reset:  docker compose down -v          (deletes the volume; reload with `uv run python -m t2s.db.load_olist`)
+name: t2s
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-t2s}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (run cp .env.example .env)}
+    ports:
+      # Bound to localhost only: the database is never reachable from the network.
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
+    volumes:
+      # Postgres 18 images keep their data under /var/lib/postgresql/18/docker, so mount the parent.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:

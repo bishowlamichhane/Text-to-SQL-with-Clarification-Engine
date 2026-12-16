@@ -1,0 +1,4 @@
+# Normalise line endings in the repo so Windows and macOS/Linux clones match.
+* text=auto
+*.sql text eol=lf
+*.sh text eol=lf
