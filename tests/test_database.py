@@ -66,9 +66,7 @@ WRITES = {
 
 
 @pytest.mark.parametrize("statement", WRITES.values(), ids=WRITES.keys())
-def test_privileges_block_writes_even_without_read_only_mode(
-    reader: psycopg.Connection, statement: str
-) -> None:
+def test_privileges_block_writes_even_without_read_only_mode(reader: psycopg.Connection, statement: str) -> None:
     reader.execute("SET default_transaction_read_only = off")
     with pytest.raises(errors.InsufficientPrivilege):
         reader.execute(statement)

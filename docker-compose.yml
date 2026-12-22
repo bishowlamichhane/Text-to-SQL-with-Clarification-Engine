@@ -7,6 +7,8 @@ name: t2s
 services:
   db:
     image: postgres:18
+    # Docker's default is 64 MB. Parallel queries ran out of it (docs/issues/0001).
+    shm_size: 512mb
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-t2s}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}

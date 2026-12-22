@@ -1,7 +1,8 @@
 # 0002. Database engine: PostgreSQL 18 in Docker (D2)
 
-- **Status:** Provisional. Bishow picked the recommended option on 2026-12-16 before it had been explained to him; he will confirm or change it once taught (CLAUDE.md §13.1)
-- **Date:** 2026-12-16
+- **Status:** Accepted. Chosen 2026-12-16 before it had been explained; confirmed by Bishow on 2026-12-18
+  after being taught it
+- **Date:** 2026-12-16 (confirmed 2026-12-18)
 - **Decided by:** Bishow
 
 ## Context
@@ -33,7 +34,20 @@ PostgreSQL 18 (`postgres:18` image) via Docker Compose, listening on `127.0.0.1:
 
 ## Bishow's reason (his words)
 
-> _Pending: Bishow to write one or two sentences._
+> Docker is fine with Postgres for now, as I have experience in Postgres and Docker, and have used a VPS to
+> run dockerized containers on hosted platforms. I haven't used SQLite or DuckDB. I think containerizing
+> images with Docker is good practice, as it means my code will run on anyone's PC without version issues.
+> And Postgres is scalable.
+
+_(2026-12-18, spelling corrected only.)_
+
+**Session notes, given to Bishow on 2026-12-18:**
+
+- Today Docker pins the *database* (the `postgres:18` image). The Python side is pinned by `uv.lock`, which is
+  why every machine installs the same 28 package versions. The app itself goes into Docker at M5.
+- Scale isn't what this project needs: Olist is about 1.5 million rows. The project-specific reason for
+  Postgres is safety: a login that can only read and a per-query time limit, both proven by the tests.
+- His VPS experience lowers the "hosted Postgres for the demo" cost below. It's relevant to D8 at M5.
 
 ## Trade-offs accepted
 

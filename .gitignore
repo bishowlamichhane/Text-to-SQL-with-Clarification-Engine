@@ -4,6 +4,9 @@
 # Data is downloaded at setup and never committed (licence + size). See data/README.md
 data/raw/
 
+# Saved model replies and the API spend ledger
+.cache/
+
 # Python
 __pycache__/
 *.py[cod]

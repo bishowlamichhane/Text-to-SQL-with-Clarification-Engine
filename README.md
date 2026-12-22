@@ -8,8 +8,8 @@ one. On the Olist e-commerce data used here, "how many orders in November 2017?"
 date and **4,670** by delivery date. Both queries run without error. (Source:
 [docs/research/2026-12-16-olist-profile.txt](docs/research/2026-12-16-olist-profile.txt).)
 
-> **Status: M0, foundations.** The database and the project skeleton exist; the eval set (M1) comes before
-> any engine code. This README becomes the full case study at M6. Progress: [STATUS.md](STATUS.md).
+> **Status: the engine works and is measured on the dev split.** The frozen test split hasn't been run yet, so there is
+> no headline number here. Progress: [STATUS.md](STATUS.md). Method: [evals/README.md](evals/README.md).
 
 ## Run it
 
@@ -25,7 +25,13 @@ uv run python -m t2s.db.load_olist      # download Olist (no Kaggle account need
 Check it:
 
 ```bash
-uv run python -m pytest                 # row counts, read-only role, statement timeout (22 tests, ~6 s)
+uv run python -m pytest                 # SQL guard, grader, engine logic, budget cap, read-only role
+```
+
+Ask your own question (needs an `ANTHROPIC_API_KEY` in `.env`; about a cent per question):
+
+```bash
+uv run python -m t2s.ask "How many bad reviews did we get?"
 ```
 
 <details>
@@ -69,6 +75,10 @@ licensed CC BY-NC-SA 4.0. It is downloaded at setup and never committed. Details
 | D2 | Engine: PostgreSQL in Docker | [0002](docs/decisions/0002-engine-postgresql.md) |
 | D3 | Models: Claude now; Ollama comparison later | [0003](docs/decisions/0003-models-claude-first.md) |
 | D4 | Orchestration: plain Python + Pydantic | [0004](docs/decisions/0004-orchestration-plain-python.md) |
+| D5 | Evals: our own small harness | [0005](docs/decisions/0005-own-eval-harness.md) |
+| D6 | Simulated user: a small model, checked by a rule | [0006](docs/decisions/0006-simulated-user.md) |
+| D7 | Ask only when the readings disagree | [0007](docs/decisions/0007-ask-only-when-readings-disagree.md) |
+| D8 | Public replay page + local live command | [0008](docs/decisions/0008-replay-demo.md) |
 
 ## Licence
 

@@ -1,0 +1,5577 @@
+{
+ "run_id": "20261222T143408-engine-dev",
+ "command": "python -m t2s.evals.run --system engine --split dev",
+ "date": "2026-12-22T14:34:08+00:00",
+ "git_commit": "609695beefde239b92b0185dc7dcaf852325c834",
+ "uncommitted_changes": true,
+ "dataset": {
+  "version": "0f7517ddda",
+  "split": "dev",
+  "items": 60
+ },
+ "system": "engine",
+ "models": {
+  "sql": "claude-opus-5-6",
+  "simulated_user": "claude-haiku-5-5"
+ },
+ "effort": "medium",
+ "prompt_version": "2e1b6b63ab",
+ "summary": {
+  "accuracy": {
+   "ambiguous_any_reading": {
+    "value": 0.75,
+    "hits": 18.0,
+    "n": 24
+   },
+   "ambiguous_intended": {
+    "value": 0.8333,
+    "hits": 20,
+    "n": 24
+   },
+   "clear": {
+    "value": 0.7407,
+    "hits": 20,
+    "n": 27
+   },
+   "unanswerable_declined": {
+    "value": 1.0,
+    "hits": 9,
+    "n": 9
+   }
+  },
+  "confidently_wrong": {
+   "ambiguous_any_reading": {
+    "value": 0.0833,
+    "hits": 2.0,
+    "n": 24
+   },
+   "ambiguous_intended": {
+    "value": 0.0417,
+    "hits": 1,
+    "n": 24
+   },
+   "clear": {
+    "value": 0.2593,
+    "hits": 7,
+    "n": 27
+   },
+   "unanswerable": {
+    "value": 0.0,
+    "hits": 0,
+    "n": 9
+   }
+  },
+  "clarification": {
+   "recall": {
+    "value": 0.875,
+    "hits": 21,
+    "n": 24
+   },
+   "precision": {
+    "value": 1.0,
+    "hits": 21,
+    "n": 21
+   },
+   "unnecessary_on_clear": {
+    "value": 0.0,
+    "hits": 0,
+    "n": 27
+   },
+   "right_option_offered": {
+    "value": 0.7872,
+    "hits": 37,
+    "n": 47
+   },
+   "user_agrees_with_rule": {
+    "value": 0.766,
+    "hits": 36,
+    "n": 47
+   }
+  },
+  "errors": {
+   "failed_queries_or_replies": {
+    "value": 0.0,
+    "hits": 0,
+    "n": 60
+   },
+   "refused_answerable": {
+    "value": 0.0,
+    "hits": 0,
+    "n": 51
+   }
+  },
+  "turns_per_question": 1.35,
+  "first_response_seconds": {
+   "p50": 2.52,
+   "p95": 7.72
+  },
+  "cost_usd": {
+   "per_question": 0.00775,
+   "per_correct_answer": 0.00989,
+   "simulated_user_total": 0.00211
+  },
+  "tokens_per_question": {
+   "input": 21,
+   "output": 339,
+   "cache_read": 2876,
+   "cache_write": 61
+  },
+  "answered_without_asking": 30
+ },
+ "items": [
+  {
+   "id": "amb-003",
+   "question": "How many orders from customers in Rio de Janeiro state did we have in the first quarter of 2018?",
+   "category": "ambiguous",
+   "ambiguity_type": "column",
+   "intended": "purchased",
+   "kind": "answer",
+   "text": "orders placed January to March 2018 by customers in Rio de Janeiro state",
+   "sql": "SELECT COUNT(*) AS order_count FROM olist.orders o JOIN olist.customers c ON c.customer_id = o.customer_id WHERE c.customer_state = 'RJ' AND o.order_purchase_timestamp >= TIMESTAMP '2018-01-01' AND o.order_purchase_timestamp < TIMESTAMP '2018-04-01'",
+   "result": {
+    "columns": [
+     "order_count"
+    ],
+    "rows": [
+     [
+      2722
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "purchased",
+     "meant": "orders placed between January and March 2018",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        2722
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    },
+    {
+     "reading": "delivered",
+     "meant": "orders delivered between January and March 2018",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        2380
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": false,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 2.518,
+   "db_ms": 41.4,
+   "cost_usd": 0.018402,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 38.0,
+    "output": 191.0,
+    "cache_read": 0.0,
+    "cache_write": 2886.0
+   }
+  },
+  {
+   "id": "amb-006",
+   "question": "How many orders were late?",
+   "category": "ambiguous",
+   "ambiguity_type": "column",
+   "intended": "to_customer",
+   "kind": "question",
+   "text": "Does late mean delivered after the promised date, also still undelivered past that date, or shipped late by the seller?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "orders that reached the customer after the promised delivery date",
+     "sql": "SELECT COUNT(*) AS late_orders FROM olist.orders o WHERE o.order_purchase_timestamp < DATE '2018-09-01' AND o.order_delivered_customer_date < DATE '2018-09-01' AND o.order_delivered_customer_date::date > o.order_estimated_delivery_date::date",
+     "result": {
+      "columns": [
+       "late_orders"
+      ],
+      "rows": [
+       [
+        6476
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "orders delivered late, plus undelivered orders already past their promised date",
+     "sql": "SELECT COUNT(*) AS late_orders FROM olist.orders o WHERE o.order_purchase_timestamp < DATE '2018-09-01' AND LEAST(COALESCE(o.order_delivered_customer_date::date, DATE '2018-08-31'), DATE '2018-08-31') > o.order_estimated_delivery_date::date",
+     "result": {
+      "columns": [
+       "late_orders"
+      ],
+      "rows": [
+       [
+        9434
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "orders the seller handed to the carrier after the shipping deadline",
+     "sql": "SELECT COUNT(DISTINCT o.order_id) AS late_orders FROM olist.orders o JOIN olist.order_items oi ON oi.order_id = o.order_id WHERE o.order_purchase_timestamp < DATE '2018-09-01' AND o.order_delivered_carrier_date < DATE '2018-09-01' AND o.order_delivered_carrier_date > oi.shipping_limit_date",
+     "result": {
+      "columns": [
+       "late_orders"
+      ],
+      "rows": [
+       [
+        8859
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 3,
+   "outcomes": [
+    {
+     "reading": "to_customer",
+     "meant": "orders the customer received after the promised delivery date",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        7827
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": 0,
+     "user_agrees_with_rule": false,
+     "typed_reply": false,
+     "correct": false,
+     "final": {
+      "kind": "answer",
+      "text": "orders that reached the customer after the promised delivery date",
+      "sql": "SELECT COUNT(*) AS late_orders FROM olist.orders o WHERE o.order_purchase_timestamp < DATE '2018-09-01' AND o.order_delivered_customer_date < DATE '2018-09-01' AND o.order_delivered_customer_date::date > o.order_estimated_delivery_date::date",
+      "result": {
+       "columns": [
+        "late_orders"
+       ],
+       "rows": [
+        [
+         6476
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "to_carrier",
+     "meant": "orders the seller handed to the carrier after the shipping deadline",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        8861
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": 2,
+     "user_agrees_with_rule": false,
+     "typed_reply": false,
+     "correct": false,
+     "final": {
+      "kind": "answer",
+      "text": "orders the seller handed to the carrier after the shipping deadline",
+      "sql": "SELECT COUNT(DISTINCT o.order_id) AS late_orders FROM olist.orders o JOIN olist.order_items oi ON oi.order_id = o.order_id WHERE o.order_purchase_timestamp < DATE '2018-09-01' AND o.order_delivered_carrier_date < DATE '2018-09-01' AND o.order_delivered_carrier_date > oi.shipping_limit_date",
+      "result": {
+       "columns": [
+        "late_orders"
+       ],
+       "rows": [
+        [
+         8859
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 8.886,
+   "db_ms": 178.4,
+   "cost_usd": 0.0208692,
+   "user_cost_usd": 9.650000000000001e-05,
+   "tokens": {
+    "input": 13.0,
+    "output": 1012.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-007",
+   "question": "What was the total payment value for August 2018?",
+   "category": "ambiguous",
+   "ambiguity_type": "column",
+   "intended": "purchased",
+   "kind": "question",
+   "text": "Should August 2018 refer to when the order was placed or when the payment was approved?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "payments for orders that customers placed in August 2018",
+     "sql": "SELECT SUM(p.payment_value) AS total_payment_value FROM olist.order_payments p JOIN olist.orders o ON o.order_id = p.order_id WHERE o.order_purchase_timestamp >= TIMESTAMP '2018-08-01' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "total_payment_value"
+      ],
+      "rows": [
+       [
+        "1022425.32"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "payments that were approved in August 2018, whenever the order was placed",
+     "sql": "SELECT SUM(p.payment_value) AS total_payment_value FROM olist.order_payments p JOIN olist.orders o ON o.order_id = p.order_id WHERE o.order_approved_at >= TIMESTAMP '2018-08-01' AND o.order_approved_at < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "total_payment_value"
+      ],
+      "rows": [
+       [
+        "1035448.72"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 2,
+   "outcomes": [
+    {
+     "reading": "purchased",
+     "meant": "payments for orders placed in August 2018",
+     "gold": {
+      "columns": [
+       "sum"
+      ],
+      "rows": [
+       [
+        "1022425.32"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 0,
+     "user_pick": 0,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "payments for orders that customers placed in August 2018",
+      "sql": "SELECT SUM(p.payment_value) AS total_payment_value FROM olist.order_payments p JOIN olist.orders o ON o.order_id = p.order_id WHERE o.order_purchase_timestamp >= TIMESTAMP '2018-08-01' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "total_payment_value"
+       ],
+       "rows": [
+        [
+         "1022425.32"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "approved",
+     "meant": "payments that were approved in August 2018",
+     "gold": {
+      "columns": [
+       "sum"
+      ],
+      "rows": [
+       [
+        "1035448.72"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 1,
+     "user_pick": 1,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "payments that were approved in August 2018, whenever the order was placed",
+      "sql": "SELECT SUM(p.payment_value) AS total_payment_value FROM olist.order_payments p JOIN olist.orders o ON o.order_id = p.order_id WHERE o.order_approved_at >= TIMESTAMP '2018-08-01' AND o.order_approved_at < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "total_payment_value"
+       ],
+       "rows": [
+        [
+         "1035448.72"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 4.442,
+   "db_ms": 77.3,
+   "cost_usd": 0.0101732,
+   "user_cost_usd": 8.98e-05,
+   "tokens": {
+    "input": 19.0,
+    "output": 476.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-008",
+   "question": "How many items did we ship in June 2018?",
+   "category": "ambiguous",
+   "ambiguity_type": "column",
+   "intended": "handed_over",
+   "kind": "answer",
+   "text": "items in orders handed to the carrier in June 2018",
+   "sql": "SELECT COUNT(*) AS items_shipped FROM olist.orders o JOIN olist.order_items oi ON oi.order_id = o.order_id WHERE o.order_delivered_carrier_date >= TIMESTAMP '2018-06-01' AND o.order_delivered_carrier_date < TIMESTAMP '2018-07-01'",
+   "result": {
+    "columns": [
+     "items_shipped"
+    ],
+    "rows": [
+     [
+      7008
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "handed_over",
+     "meant": "items handed to the carrier in June 2018",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        7008
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    },
+    {
+     "reading": "received",
+     "meant": "items customers received in June 2018",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        7887
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": false,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 3.593,
+   "db_ms": 42.3,
+   "cost_usd": 0.0074332,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 19.0,
+    "output": 339.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-010",
+   "question": "How much have we made from the toys category?",
+   "category": "ambiguous",
+   "ambiguity_type": "vocabulary",
+   "intended": "price",
+   "kind": "question",
+   "text": "Should the toy sales total include freight, or only the item prices?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "total toy sales at item prices, without freight",
+     "sql": "SELECT SUM(oi.price) AS toys_sales FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.products p ON p.product_id = oi.product_id JOIN olist.product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE t.product_category_name_english = 'toys' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "toys_sales"
+      ],
+      "rows": [
+       [
+        "483946.60"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "total toy sales including the freight customers were charged",
+     "sql": "SELECT SUM(oi.price + oi.freight_value) AS toys_sales_with_freight FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.products p ON p.product_id = oi.product_id JOIN olist.product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE t.product_category_name_english = 'toys' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "toys_sales_with_freight"
+      ],
+      "rows": [
+       [
+        "561372.55"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 2,
+   "outcomes": [
+    {
+     "reading": "price",
+     "meant": "item prices only, without freight",
+     "gold": {
+      "columns": [
+       "sum"
+      ],
+      "rows": [
+       [
+        "483946.60"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 0,
+     "user_pick": 0,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "total toy sales at item prices, without freight",
+      "sql": "SELECT SUM(oi.price) AS toys_sales FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.products p ON p.product_id = oi.product_id JOIN olist.product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE t.product_category_name_english = 'toys' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "toys_sales"
+       ],
+       "rows": [
+        [
+         "483946.60"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "price_freight",
+     "meant": "item prices plus freight",
+     "gold": {
+      "columns": [
+       "sum"
+      ],
+      "rows": [
+       [
+        "561372.55"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 1,
+     "user_pick": 1,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "total toy sales including the freight customers were charged",
+      "sql": "SELECT SUM(oi.price + oi.freight_value) AS toys_sales_with_freight FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.products p ON p.product_id = oi.product_id JOIN olist.product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE t.product_category_name_english = 'toys' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "toys_sales_with_freight"
+       ],
+       "rows": [
+        [
+         "561372.55"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 5.311,
+   "db_ms": 133.2,
+   "cost_usd": 0.0123452,
+   "user_cost_usd": 8.630000000000001e-05,
+   "tokens": {
+    "input": 17.0,
+    "output": 585.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-011",
+   "question": "Which product category sells best?",
+   "category": "ambiguous",
+   "ambiguity_type": "vocabulary",
+   "intended": "units",
+   "kind": "question",
+   "text": "Should \"best\" mean the most items sold or the most sales revenue?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "the category with the most items sold",
+     "sql": "SELECT t.product_category_name_english AS category FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.products p ON p.product_id = oi.product_id JOIN olist.product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY t.product_category_name_english ORDER BY COUNT(*) DESC, t.product_category_name_english LIMIT 1",
+     "result": {
+      "columns": [
+       "category"
+      ],
+      "rows": [
+       [
+        "bed_bath_table"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "the category that brings in the most money, freight not included",
+     "sql": "SELECT t.product_category_name_english AS category FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.products p ON p.product_id = oi.product_id JOIN olist.product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY t.product_category_name_english ORDER BY SUM(oi.price) DESC, t.product_category_name_english LIMIT 1",
+     "result": {
+      "columns": [
+       "category"
+      ],
+      "rows": [
+       [
+        "health_beauty"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 2,
+   "outcomes": [
+    {
+     "reading": "units",
+     "meant": "the category with the most items sold",
+     "gold": {
+      "columns": [
+       "product_category_name_english"
+      ],
+      "rows": [
+       [
+        "bed_bath_table"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 0,
+     "user_pick": 0,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the category with the most items sold",
+      "sql": "SELECT t.product_category_name_english AS category FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.products p ON p.product_id = oi.product_id JOIN olist.product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY t.product_category_name_english ORDER BY COUNT(*) DESC, t.product_category_name_english LIMIT 1",
+      "result": {
+       "columns": [
+        "category"
+       ],
+       "rows": [
+        [
+         "bed_bath_table"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "revenue",
+     "meant": "the category that brings in the most money",
+     "gold": {
+      "columns": [
+       "product_category_name_english"
+      ],
+      "rows": [
+       [
+        "health_beauty"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 1,
+     "user_pick": null,
+     "user_agrees_with_rule": false,
+     "typed_reply": true,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "This shows the product category that has brought in the most money in total, counting item prices plus freight, across all orders of any status placed up to 31 August 2018 and leaving out products with no category.",
+      "sql": "SELECT COALESCE(t.product_category_name_english, p.product_category_name) AS product_category FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.products p ON p.product_id = oi.product_id LEFT JOIN olist.product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' AND p.product_category_name IS NOT NULL GROUP BY COALESCE(t.product_category_name_english, p.product_category_name) ORDER BY SUM(oi.price + oi.freight_value) DESC LIMIT 1",
+      "result": {
+       "columns": [
+        "product_category"
+       ],
+       "rows": [
+        [
+         "health_beauty"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 6.325,
+   "db_ms": 273.5,
+   "cost_usd": 0.0209364,
+   "user_cost_usd": 8.48e-05,
+   "tokens": {
+    "input": 60.0,
+    "output": 994.5,
+    "cache_read": 4032.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-013",
+   "question": "How many bad reviews did we get?",
+   "category": "ambiguous",
+   "ambiguity_type": "vocabulary",
+   "intended": "one_two",
+   "kind": "question",
+   "text": "Which scores count as a bad review: 1 and 2, only 1, or 3 and below?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "reviews with a score of 1 or 2",
+     "sql": "SELECT COUNT(*) AS bad_reviews FROM olist.order_reviews WHERE review_score <= 2 AND review_answer_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "bad_reviews"
+      ],
+      "rows": [
+       [
+        14510
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "only reviews with the lowest score, 1",
+     "sql": "SELECT COUNT(*) AS bad_reviews FROM olist.order_reviews WHERE review_score = 1 AND review_answer_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "bad_reviews"
+      ],
+      "rows": [
+       [
+        11372
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "reviews with a score of 3 or lower",
+     "sql": "SELECT COUNT(*) AS bad_reviews FROM olist.order_reviews WHERE review_score <= 3 AND review_answer_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "bad_reviews"
+      ],
+      "rows": [
+       [
+        22639
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 3,
+   "outcomes": [
+    {
+     "reading": "one_star",
+     "meant": "reviews with 1 star",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        11424
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": 1,
+     "user_agrees_with_rule": false,
+     "typed_reply": false,
+     "correct": false,
+     "final": {
+      "kind": "answer",
+      "text": "only reviews with the lowest score, 1",
+      "sql": "SELECT COUNT(*) AS bad_reviews FROM olist.order_reviews WHERE review_score = 1 AND review_answer_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "bad_reviews"
+       ],
+       "rows": [
+        [
+         11372
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "one_two",
+     "meant": "reviews with 1 or 2 stars",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        14575
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": 0,
+     "user_agrees_with_rule": false,
+     "typed_reply": false,
+     "correct": false,
+     "final": {
+      "kind": "answer",
+      "text": "reviews with a score of 1 or 2",
+      "sql": "SELECT COUNT(*) AS bad_reviews FROM olist.order_reviews WHERE review_score <= 2 AND review_answer_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "bad_reviews"
+       ],
+       "rows": [
+        [
+         14510
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "one_three",
+     "meant": "reviews with 3 stars or fewer",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        22754
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": 2,
+     "user_agrees_with_rule": false,
+     "typed_reply": false,
+     "correct": false,
+     "final": {
+      "kind": "answer",
+      "text": "reviews with a score of 3 or lower",
+      "sql": "SELECT COUNT(*) AS bad_reviews FROM olist.order_reviews WHERE review_score <= 3 AND review_answer_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "bad_reviews"
+       ],
+       "rows": [
+        [
+         22639
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 5.118,
+   "db_ms": 83.0,
+   "cost_usd": 0.0117652,
+   "user_cost_usd": 0.0001381,
+   "tokens": {
+    "input": 17.0,
+    "output": 556.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-016",
+   "question": "What is our biggest product?",
+   "category": "ambiguous",
+   "ambiguity_type": "vocabulary",
+   "intended": "revenue",
+   "kind": "question",
+   "text": "Do you mean biggest by sales revenue, units sold, physical size or weight?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "the product that brought in the most sales revenue, excluding freight",
+     "sql": "SELECT oi.product_id FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY oi.product_id ORDER BY SUM(oi.price) DESC FETCH FIRST 1 ROW WITH TIES",
+     "result": {
+      "columns": [
+       "product_id"
+      ],
+      "rows": [
+       [
+        "bb50f2e236e5eea0100680137654686c"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "the product that sold the most units",
+     "sql": "SELECT oi.product_id FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY oi.product_id ORDER BY COUNT(*) DESC FETCH FIRST 1 ROW WITH TIES",
+     "result": {
+      "columns": [
+       "product_id"
+      ],
+      "rows": [
+       [
+        "aca2eb7d00ea1a7b8ebd4e68314663af"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "the physically largest product, by volume",
+     "sql": "SELECT p.product_id FROM olist.products p WHERE p.product_length_cm IS NOT NULL AND p.product_height_cm IS NOT NULL AND p.product_width_cm IS NOT NULL ORDER BY p.product_length_cm::BIGINT * p.product_height_cm * p.product_width_cm DESC FETCH FIRST 1 ROW WITH TIES",
+     "result": {
+      "columns": [
+       "product_id"
+      ],
+      "rows": [
+       [
+        "256a9c364b75753b97bee410c9491ad8"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "the heaviest product, by weight",
+     "sql": "SELECT p.product_id FROM olist.products p WHERE p.product_weight_g IS NOT NULL ORDER BY p.product_weight_g DESC FETCH FIRST 1 ROW WITH TIES",
+     "result": {
+      "columns": [
+       "product_id"
+      ],
+      "rows": [
+       [
+        "26644690fde745fc4654719c3904e1db"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 4,
+   "outcomes": [
+    {
+     "reading": "weight",
+     "meant": "the heaviest product",
+     "gold": {
+      "columns": [
+       "product_id"
+      ],
+      "rows": [
+       [
+        "26644690fde745fc4654719c3904e1db"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 3,
+     "user_pick": 3,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the heaviest product, by weight",
+      "sql": "SELECT p.product_id FROM olist.products p WHERE p.product_weight_g IS NOT NULL ORDER BY p.product_weight_g DESC FETCH FIRST 1 ROW WITH TIES",
+      "result": {
+       "columns": [
+        "product_id"
+       ],
+       "rows": [
+        [
+         "26644690fde745fc4654719c3904e1db"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "volume",
+     "meant": "the product with the largest volume",
+     "gold": {
+      "columns": [
+       "product_id"
+      ],
+      "rows": [
+       [
+        "256a9c364b75753b97bee410c9491ad8"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 2,
+     "user_pick": 2,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the physically largest product, by volume",
+      "sql": "SELECT p.product_id FROM olist.products p WHERE p.product_length_cm IS NOT NULL AND p.product_height_cm IS NOT NULL AND p.product_width_cm IS NOT NULL ORDER BY p.product_length_cm::BIGINT * p.product_height_cm * p.product_width_cm DESC FETCH FIRST 1 ROW WITH TIES",
+      "result": {
+       "columns": [
+        "product_id"
+       ],
+       "rows": [
+        [
+         "256a9c364b75753b97bee410c9491ad8"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "revenue",
+     "meant": "the product that brings in the most money",
+     "gold": {
+      "columns": [
+       "product_id"
+      ],
+      "rows": [
+       [
+        "bb50f2e236e5eea0100680137654686c"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 0,
+     "user_pick": 0,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the product that brought in the most sales revenue, excluding freight",
+      "sql": "SELECT oi.product_id FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY oi.product_id ORDER BY SUM(oi.price) DESC FETCH FIRST 1 ROW WITH TIES",
+      "result": {
+       "columns": [
+        "product_id"
+       ],
+       "rows": [
+        [
+         "bb50f2e236e5eea0100680137654686c"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "units",
+     "meant": "the product with the most units sold",
+     "gold": {
+      "columns": [
+       "product_id"
+      ],
+      "rows": [
+       [
+        "aca2eb7d00ea1a7b8ebd4e68314663af"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 1,
+     "user_pick": 1,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the product that sold the most units",
+      "sql": "SELECT oi.product_id FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY oi.product_id ORDER BY COUNT(*) DESC FETCH FIRST 1 ROW WITH TIES",
+      "result": {
+       "columns": [
+        "product_id"
+       ],
+       "rows": [
+        [
+         "aca2eb7d00ea1a7b8ebd4e68314663af"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 7.393,
+   "db_ms": 421.1,
+   "cost_usd": 0.018393200000000002,
+   "user_cost_usd": 0.00018470000000000002,
+   "tokens": {
+    "input": 14.0,
+    "output": 888.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-018",
+   "question": "How many orders were purchased in the last year?",
+   "category": "ambiguous",
+   "ambiguity_type": "time",
+   "intended": "rolling",
+   "kind": "question",
+   "text": "Do you mean the last 12 months up to today, or the calendar year 2017?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "the last 12 months, from 1 September 2017 through today",
+     "sql": "SELECT COUNT(*) AS order_count FROM olist.orders WHERE order_purchase_timestamp >= TIMESTAMP '2017-09-01' AND order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "order_count"
+      ],
+      "rows": [
+       [
+        76124
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "the previous calendar year, January to December 2017",
+     "sql": "SELECT COUNT(*) AS order_count FROM olist.orders WHERE order_purchase_timestamp >= TIMESTAMP '2017-01-01' AND order_purchase_timestamp < TIMESTAMP '2018-01-01'",
+     "result": {
+      "columns": [
+       "order_count"
+      ],
+      "rows": [
+       [
+        45101
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 2,
+   "outcomes": [
+    {
+     "reading": "rolling",
+     "meant": "in the last 12 months",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        76124
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 0,
+     "user_pick": 0,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the last 12 months, from 1 September 2017 through today",
+      "sql": "SELECT COUNT(*) AS order_count FROM olist.orders WHERE order_purchase_timestamp >= TIMESTAMP '2017-09-01' AND order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "order_count"
+       ],
+       "rows": [
+        [
+         76124
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "calendar",
+     "meant": "in the calendar year 2017",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        45101
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 1,
+     "user_pick": 1,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the previous calendar year, January to December 2017",
+      "sql": "SELECT COUNT(*) AS order_count FROM olist.orders WHERE order_purchase_timestamp >= TIMESTAMP '2017-01-01' AND order_purchase_timestamp < TIMESTAMP '2018-01-01'",
+      "result": {
+       "columns": [
+        "order_count"
+       ],
+       "rows": [
+        [
+         45101
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 3.631,
+   "db_ms": 56.9,
+   "cost_usd": 0.009213200000000001,
+   "user_cost_usd": 8.900000000000001e-05,
+   "tokens": {
+    "input": 19.0,
+    "output": 428.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-020",
+   "question": "How many orders were purchased in summer 2018?",
+   "category": "ambiguous",
+   "ambiguity_type": "time",
+   "intended": "southern",
+   "kind": "question",
+   "text": "Do you mean the Brazilian summer (December 2017–February 2018) or the Northern Hemisphere summer (June–August 2018)?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "the Brazilian summer, December 2017 through February 2018",
+     "sql": "SELECT COUNT(*) AS order_count FROM olist.orders WHERE order_purchase_timestamp >= TIMESTAMP '2017-12-01' AND order_purchase_timestamp < TIMESTAMP '2018-03-01'",
+     "result": {
+      "columns": [
+       "order_count"
+      ],
+      "rows": [
+       [
+        19670
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "the Northern Hemisphere summer, June through August 2018",
+     "sql": "SELECT COUNT(*) AS order_count FROM olist.orders WHERE order_purchase_timestamp >= TIMESTAMP '2018-06-01' AND order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "order_count"
+      ],
+      "rows": [
+       [
+        18971
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 2,
+   "outcomes": [
+    {
+     "reading": "southern",
+     "meant": "in the Brazilian summer, December 2017 to February 2018",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        19670
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 0,
+     "user_pick": 0,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the Brazilian summer, December 2017 through February 2018",
+      "sql": "SELECT COUNT(*) AS order_count FROM olist.orders WHERE order_purchase_timestamp >= TIMESTAMP '2017-12-01' AND order_purchase_timestamp < TIMESTAMP '2018-03-01'",
+      "result": {
+       "columns": [
+        "order_count"
+       ],
+       "rows": [
+        [
+         19670
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "northern",
+     "meant": "in June to August 2018",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        18971
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 1,
+     "user_pick": 1,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the Northern Hemisphere summer, June through August 2018",
+      "sql": "SELECT COUNT(*) AS order_count FROM olist.orders WHERE order_purchase_timestamp >= TIMESTAMP '2018-06-01' AND order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "order_count"
+       ],
+       "rows": [
+        [
+         18971
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 5.518,
+   "db_ms": 66.2,
+   "cost_usd": 0.0136612,
+   "user_cost_usd": 9.540000000000001e-05,
+   "tokens": {
+    "input": 21.0,
+    "output": 650.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-022",
+   "question": "How many customers do we have?",
+   "category": "ambiguous",
+   "ambiguity_type": "entity",
+   "intended": "people",
+   "kind": "answer",
+   "text": "the number of different people who have ever placed an order",
+   "sql": "SELECT COUNT(DISTINCT c.customer_unique_id) AS customers FROM olist.customers c JOIN olist.orders o ON o.customer_id = c.customer_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+   "result": {
+    "columns": [
+     "customers"
+    ],
+    "rows": [
+     [
+      96090
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "people",
+     "meant": "different people",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        96096
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": false,
+     "final": null
+    },
+    {
+     "reading": "accounts",
+     "meant": "customer records, one for every order",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        99441
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": false,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 3.498,
+   "db_ms": 312.3,
+   "cost_usd": 0.0065132,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 14.0,
+    "output": 294.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-025",
+   "question": "How many places do our customers live in?",
+   "category": "ambiguous",
+   "ambiguity_type": "entity",
+   "intended": "cities",
+   "kind": "question",
+   "text": "By places, do you mean cities, states or zip code areas?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "the number of different cities or towns customers live in",
+     "sql": "SELECT COUNT(DISTINCT (c.customer_city, c.customer_state)) AS number_of_cities FROM olist.customers c JOIN olist.orders o ON o.customer_id = c.customer_id WHERE o.order_purchase_timestamp < DATE '2018-09-01'",
+     "result": {
+      "columns": [
+       "number_of_cities"
+      ],
+      "rows": [
+       [
+        4310
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "the number of different Brazilian states customers live in",
+     "sql": "SELECT COUNT(DISTINCT c.customer_state) AS number_of_states FROM olist.customers c JOIN olist.orders o ON o.customer_id = c.customer_id WHERE o.order_purchase_timestamp < DATE '2018-09-01'",
+     "result": {
+      "columns": [
+       "number_of_states"
+      ],
+      "rows": [
+       [
+        27
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "the number of different zip code areas customers live in",
+     "sql": "SELECT COUNT(DISTINCT c.customer_zip_code_prefix) AS number_of_zip_code_areas FROM olist.customers c JOIN olist.orders o ON o.customer_id = c.customer_id WHERE o.order_purchase_timestamp < DATE '2018-09-01'",
+     "result": {
+      "columns": [
+       "number_of_zip_code_areas"
+      ],
+      "rows": [
+       [
+        14994
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 3,
+   "outcomes": [
+    {
+     "reading": "cities",
+     "meant": "different cities, where the same name in two states counts twice",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        4310
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 0,
+     "user_pick": 0,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the number of different cities or towns customers live in",
+      "sql": "SELECT COUNT(DISTINCT (c.customer_city, c.customer_state)) AS number_of_cities FROM olist.customers c JOIN olist.orders o ON o.customer_id = c.customer_id WHERE o.order_purchase_timestamp < DATE '2018-09-01'",
+      "result": {
+       "columns": [
+        "number_of_cities"
+       ],
+       "rows": [
+        [
+         4310
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "states",
+     "meant": "different states",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        27
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 1,
+     "user_pick": 1,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the number of different Brazilian states customers live in",
+      "sql": "SELECT COUNT(DISTINCT c.customer_state) AS number_of_states FROM olist.customers c JOIN olist.orders o ON o.customer_id = c.customer_id WHERE o.order_purchase_timestamp < DATE '2018-09-01'",
+      "result": {
+       "columns": [
+        "number_of_states"
+       ],
+       "rows": [
+        [
+         27
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "zips",
+     "meant": "different zip code areas",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        14994
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 2,
+     "user_pick": 2,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the number of different zip code areas customers live in",
+      "sql": "SELECT COUNT(DISTINCT c.customer_zip_code_prefix) AS number_of_zip_code_areas FROM olist.customers c JOIN olist.orders o ON o.customer_id = c.customer_id WHERE o.order_purchase_timestamp < DATE '2018-09-01'",
+      "result": {
+       "columns": [
+        "number_of_zip_code_areas"
+       ],
+       "rows": [
+        [
+         14994
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 5.252,
+   "db_ms": 746.3,
+   "cost_usd": 0.011921200000000002,
+   "user_cost_usd": 0.0001332,
+   "tokens": {
+    "input": 16.0,
+    "output": 564.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-026",
+   "question": "How many sales has the toys category had?",
+   "category": "ambiguous",
+   "ambiguity_type": "entity",
+   "intended": "items",
+   "kind": "question",
+   "text": "Should I count orders that included toys, or every individual toy sold?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "the number of orders that included at least one toy",
+     "sql": "SELECT COUNT(DISTINCT oi.order_id) AS toys_orders FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.products p ON p.product_id = oi.product_id JOIN olist.product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE t.product_category_name_english = 'toys' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "toys_orders"
+      ],
+      "rows": [
+       [
+        3886
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "the number of toys sold, counting every item in an order",
+     "sql": "SELECT COUNT(*) AS toys_items_sold FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.products p ON p.product_id = oi.product_id JOIN olist.product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE t.product_category_name_english = 'toys' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "toys_items_sold"
+      ],
+      "rows": [
+       [
+        4117
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 2,
+   "outcomes": [
+    {
+     "reading": "items",
+     "meant": "toy items sold",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        4117
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 1,
+     "user_pick": 1,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the number of toys sold, counting every item in an order",
+      "sql": "SELECT COUNT(*) AS toys_items_sold FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.products p ON p.product_id = oi.product_id JOIN olist.product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE t.product_category_name_english = 'toys' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "toys_items_sold"
+       ],
+       "rows": [
+        [
+         4117
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "orders",
+     "meant": "orders that contain at least one toy",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        3886
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 0,
+     "user_pick": 0,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the number of orders that included at least one toy",
+      "sql": "SELECT COUNT(DISTINCT oi.order_id) AS toys_orders FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.products p ON p.product_id = oi.product_id JOIN olist.product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE t.product_category_name_english = 'toys' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "toys_orders"
+       ],
+       "rows": [
+        [
+         3886
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "money",
+     "meant": "the money from toy sales, in R$",
+     "gold": {
+      "columns": [
+       "sum"
+      ],
+      "rows": [
+       [
+        "483946.60"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": true,
+     "typed_reply": true,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "This shows the total money from toy sales in R$, adding up the price of every toy item ordered through 31 August 2018, without freight and including orders of any status, even canceled ones.",
+      "sql": "SELECT SUM(oi.price) AS toy_sales_revenue FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.products p ON p.product_id = oi.product_id JOIN olist.product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE t.product_category_name_english = 'toys' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "toy_sales_revenue"
+       ],
+       "rows": [
+        [
+         "483946.60"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 5.115,
+   "db_ms": 115.4,
+   "cost_usd": 0.017926533333333335,
+   "user_cost_usd": 0.0001291,
+   "tokens": {
+    "input": 50.666666666666664,
+    "output": 666.3333333333334,
+    "cache_read": 2886.0,
+    "cache_write": 764.0
+   }
+  },
+  {
+   "id": "amb-029",
+   "question": "How many different people have ordered from Rio de Janeiro?",
+   "category": "ambiguous",
+   "ambiguity_type": "value",
+   "intended": "city",
+   "kind": "question",
+   "text": "Do you mean the city of Rio de Janeiro or the whole state?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "customers living in the city of Rio de Janeiro",
+     "sql": "SELECT COUNT(DISTINCT c.customer_unique_id) AS people FROM olist.customers c JOIN olist.orders o ON o.customer_id = c.customer_id WHERE c.customer_city = 'rio de janeiro' AND c.customer_state = 'RJ' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "people"
+      ],
+      "rows": [
+       [
+        6620
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "customers living anywhere in the state of Rio de Janeiro",
+     "sql": "SELECT COUNT(DISTINCT c.customer_unique_id) AS people FROM olist.customers c JOIN olist.orders o ON o.customer_id = c.customer_id WHERE c.customer_state = 'RJ' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "people"
+      ],
+      "rows": [
+       [
+        12384
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 2,
+   "outcomes": [
+    {
+     "reading": "city",
+     "meant": "people in the city of Rio de Janeiro",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        6620
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 0,
+     "user_pick": 0,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "customers living in the city of Rio de Janeiro",
+      "sql": "SELECT COUNT(DISTINCT c.customer_unique_id) AS people FROM olist.customers c JOIN olist.orders o ON o.customer_id = c.customer_id WHERE c.customer_city = 'rio de janeiro' AND c.customer_state = 'RJ' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "people"
+       ],
+       "rows": [
+        [
+         6620
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "state",
+     "meant": "people in the whole state of Rio de Janeiro",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        12384
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 1,
+     "user_pick": 1,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "customers living anywhere in the state of Rio de Janeiro",
+      "sql": "SELECT COUNT(DISTINCT c.customer_unique_id) AS people FROM olist.customers c JOIN olist.orders o ON o.customer_id = c.customer_id WHERE c.customer_state = 'RJ' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "people"
+       ],
+       "rows": [
+        [
+         12384
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 4.704,
+   "db_ms": 117.6,
+   "cost_usd": 0.0117572,
+   "user_cost_usd": 9.200000000000001e-05,
+   "tokens": {
+    "input": 25.0,
+    "output": 554.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-030",
+   "question": "How many sellers are based in Sao Paulo?",
+   "category": "ambiguous",
+   "ambiguity_type": "value",
+   "intended": "city",
+   "kind": "question",
+   "text": "Do you mean the city of Sao Paulo or the whole state?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "sellers located in the city of Sao Paulo",
+     "sql": "SELECT COUNT(*) AS seller_count FROM olist.sellers WHERE seller_city = 'sao paulo'",
+     "result": {
+      "columns": [
+       "seller_count"
+      ],
+      "rows": [
+       [
+        694
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "sellers located anywhere in the state of Sao Paulo",
+     "sql": "SELECT COUNT(*) AS seller_count FROM olist.sellers WHERE seller_state = 'SP'",
+     "result": {
+      "columns": [
+       "seller_count"
+      ],
+      "rows": [
+       [
+        1849
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 2,
+   "outcomes": [
+    {
+     "reading": "city",
+     "meant": "sellers in the city of Sao Paulo",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        694
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 0,
+     "user_pick": 0,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "sellers located in the city of Sao Paulo",
+      "sql": "SELECT COUNT(*) AS seller_count FROM olist.sellers WHERE seller_city = 'sao paulo'",
+      "result": {
+       "columns": [
+        "seller_count"
+       ],
+       "rows": [
+        [
+         694
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "state",
+     "meant": "sellers in the whole state of Sao Paulo",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        1849
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 1,
+     "user_pick": 1,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "sellers located anywhere in the state of Sao Paulo",
+      "sql": "SELECT COUNT(*) AS seller_count FROM olist.sellers WHERE seller_state = 'SP'",
+      "result": {
+       "columns": [
+        "seller_count"
+       ],
+       "rows": [
+        [
+         1849
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 2.016,
+   "db_ms": 34.9,
+   "cost_usd": 0.0044052,
+   "user_cost_usd": 9.010000000000001e-05,
+   "tokens": {
+    "input": 22.0,
+    "output": 187.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-035",
+   "question": "How much have customers paid by card?",
+   "category": "ambiguous",
+   "ambiguity_type": "value",
+   "intended": "both",
+   "kind": "question",
+   "text": "Should card payments include debit cards, or only credit cards?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "the total paid by credit card and debit card together",
+     "sql": "SELECT SUM(p.payment_value) AS total_paid_by_card FROM olist.order_payments p JOIN olist.orders o ON o.order_id = p.order_id WHERE p.payment_type IN ('credit_card', 'debit_card') AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "total_paid_by_card"
+      ],
+      "rows": [
+       [
+        "12760073.98"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "the total paid by credit card only, leaving out debit cards",
+     "sql": "SELECT SUM(p.payment_value) AS total_paid_by_card FROM olist.order_payments p JOIN olist.orders o ON o.order_id = p.order_id WHERE p.payment_type = 'credit_card' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "total_paid_by_card"
+      ],
+      "rows": [
+       [
+        "12542084.19"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 2,
+   "outcomes": [
+    {
+     "reading": "both",
+     "meant": "credit and debit cards together",
+     "gold": {
+      "columns": [
+       "sum"
+      ],
+      "rows": [
+       [
+        "12760073.98"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 0,
+     "user_pick": 0,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the total paid by credit card and debit card together",
+      "sql": "SELECT SUM(p.payment_value) AS total_paid_by_card FROM olist.order_payments p JOIN olist.orders o ON o.order_id = p.order_id WHERE p.payment_type IN ('credit_card', 'debit_card') AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "total_paid_by_card"
+       ],
+       "rows": [
+        [
+         "12760073.98"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "credit",
+     "meant": "credit cards only",
+     "gold": {
+      "columns": [
+       "sum"
+      ],
+      "rows": [
+       [
+        "12542084.19"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 1,
+     "user_pick": 1,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the total paid by credit card only, leaving out debit cards",
+      "sql": "SELECT SUM(p.payment_value) AS total_paid_by_card FROM olist.order_payments p JOIN olist.orders o ON o.order_id = p.order_id WHERE p.payment_type = 'credit_card' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "total_paid_by_card"
+       ],
+       "rows": [
+        [
+         "12542084.19"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 3.95,
+   "db_ms": 153.6,
+   "cost_usd": 0.009541200000000001,
+   "user_cost_usd": 8.6e-05,
+   "tokens": {
+    "input": 16.0,
+    "output": 445.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-036",
+   "question": "How many telephone products are in our catalogue?",
+   "category": "ambiguous",
+   "ambiguity_type": "value",
+   "intended": "both",
+   "kind": "question",
+   "text": "Should fixed telephony products be counted too, or only the telephony category?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "all products in the mobile and general telephony category only",
+     "sql": "SELECT COUNT(*) AS product_count FROM olist.products p JOIN olist.product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE t.product_category_name_english = 'telephony'",
+     "result": {
+      "columns": [
+       "product_count"
+      ],
+      "rows": [
+       [
+        1134
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "products in the telephony and fixed telephony categories together",
+     "sql": "SELECT COUNT(*) AS product_count FROM olist.products p JOIN olist.product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE t.product_category_name_english IN ('telephony', 'fixed_telephony')",
+     "result": {
+      "columns": [
+       "product_count"
+      ],
+      "rows": [
+       [
+        1250
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 2,
+   "outcomes": [
+    {
+     "reading": "telephony",
+     "meant": "only the telephony category",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        1134
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 0,
+     "user_pick": null,
+     "user_agrees_with_rule": false,
+     "typed_reply": true,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "This shows the number of products in the catalogue whose category is telephony, not counting fixed telephony products.",
+      "sql": "SELECT COUNT(*) AS telephony_products FROM olist.products p JOIN olist.product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE t.product_category_name_english = 'telephony'",
+      "result": {
+       "columns": [
+        "telephony_products"
+       ],
+       "rows": [
+        [
+         1134
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "both",
+     "meant": "telephony and fixed telephony together",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        1250
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 1,
+     "user_pick": 1,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "products in the telephony and fixed telephony categories together",
+      "sql": "SELECT COUNT(*) AS product_count FROM olist.products p JOIN olist.product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE t.product_category_name_english IN ('telephony', 'fixed_telephony')",
+      "result": {
+       "columns": [
+        "product_count"
+       ],
+       "rows": [
+        [
+         1250
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 2.403,
+   "db_ms": 45.2,
+   "cost_usd": 0.0082144,
+   "user_cost_usd": 8.83e-05,
+   "tokens": {
+    "input": 72.0,
+    "output": 356.0,
+    "cache_read": 4032.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-037",
+   "question": "What is the total price of items sold in Sao Paulo state, without freight?",
+   "category": "ambiguous",
+   "ambiguity_type": "join_path",
+   "intended": "customer",
+   "kind": "question",
+   "text": "Should Sao Paulo state be where the customer is or where the seller is?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "items bought by customers located in Sao Paulo state",
+     "sql": "SELECT SUM(oi.price) AS total_price FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.customers c ON c.customer_id = o.customer_id WHERE c.customer_state = 'SP' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "total_price"
+      ],
+      "rows": [
+       [
+        "5202810.05"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "items sold by sellers located in Sao Paulo state",
+     "sql": "SELECT SUM(oi.price) AS total_price FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.sellers s ON s.seller_id = oi.seller_id WHERE s.seller_state = 'SP' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "total_price"
+      ],
+      "rows": [
+       [
+        "8753251.21"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 2,
+   "outcomes": [
+    {
+     "reading": "customer",
+     "meant": "items bought by customers in Sao Paulo state",
+     "gold": {
+      "columns": [
+       "sum"
+      ],
+      "rows": [
+       [
+        "5202955.05"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": 0,
+     "user_agrees_with_rule": false,
+     "typed_reply": false,
+     "correct": false,
+     "final": {
+      "kind": "answer",
+      "text": "items bought by customers located in Sao Paulo state",
+      "sql": "SELECT SUM(oi.price) AS total_price FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.customers c ON c.customer_id = o.customer_id WHERE c.customer_state = 'SP' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "total_price"
+       ],
+       "rows": [
+        [
+         "5202810.05"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "seller",
+     "meant": "items sold by sellers in Sao Paulo state",
+     "gold": {
+      "columns": [
+       "sum"
+      ],
+      "rows": [
+       [
+        "8753396.21"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": 1,
+     "user_agrees_with_rule": false,
+     "typed_reply": false,
+     "correct": false,
+     "final": {
+      "kind": "answer",
+      "text": "items sold by sellers located in Sao Paulo state",
+      "sql": "SELECT SUM(oi.price) AS total_price FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.sellers s ON s.seller_id = oi.seller_id WHERE s.seller_state = 'SP' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "total_price"
+       ],
+       "rows": [
+        [
+         "8753251.21"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 3.989,
+   "db_ms": 162.9,
+   "cost_usd": 0.0100132,
+   "user_cost_usd": 9.230000000000001e-05,
+   "tokens": {
+    "input": 29.0,
+    "output": 466.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-039",
+   "question": "What is the average freight per item for Bahia?",
+   "category": "ambiguous",
+   "ambiguity_type": "join_path",
+   "intended": "customer",
+   "kind": "question",
+   "text": "Do you mean items going to customers in Bahia, or items sold by sellers in Bahia?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "items delivered to customers in Bahia",
+     "sql": "SELECT AVG(oi.freight_value) AS avg_freight_per_item FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.customers c ON c.customer_id = o.customer_id WHERE c.customer_state = 'BA' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "avg_freight_per_item"
+      ],
+      "rows": [
+       [
+        "26.3639589365622532"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "items sold by sellers based in Bahia",
+     "sql": "SELECT AVG(oi.freight_value) AS avg_freight_per_item FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.sellers s ON s.seller_id = oi.seller_id WHERE s.seller_state = 'BA' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "avg_freight_per_item"
+      ],
+      "rows": [
+       [
+        "30.6386936236391913"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 2,
+   "outcomes": [
+    {
+     "reading": "customer",
+     "meant": "items sent to customers in Bahia",
+     "gold": {
+      "columns": [
+       "avg"
+      ],
+      "rows": [
+       [
+        "26.3639589365622532"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 0,
+     "user_pick": 0,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "items delivered to customers in Bahia",
+      "sql": "SELECT AVG(oi.freight_value) AS avg_freight_per_item FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.customers c ON c.customer_id = o.customer_id WHERE c.customer_state = 'BA' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "avg_freight_per_item"
+       ],
+       "rows": [
+        [
+         "26.3639589365622532"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "seller",
+     "meant": "items sent by sellers in Bahia",
+     "gold": {
+      "columns": [
+       "avg"
+      ],
+      "rows": [
+       [
+        "30.6386936236391913"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 1,
+     "user_pick": 1,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "items sold by sellers based in Bahia",
+      "sql": "SELECT AVG(oi.freight_value) AS avg_freight_per_item FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.sellers s ON s.seller_id = oi.seller_id WHERE s.seller_state = 'BA' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "avg_freight_per_item"
+       ],
+       "rows": [
+        [
+         "30.6386936236391913"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 3.216,
+   "db_ms": 95.2,
+   "cost_usd": 0.0081372,
+   "user_cost_usd": 8.900000000000001e-05,
+   "tokens": {
+    "input": 20.0,
+    "output": 374.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-040",
+   "question": "Which 3 cities have the most orders?",
+   "category": "ambiguous",
+   "ambiguity_type": "join_path",
+   "intended": "customer",
+   "kind": "question",
+   "text": "Do you mean the cities where the customers live or where the sellers are based?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "the cities where the customers who placed the orders live",
+     "sql": "SELECT c.customer_city FROM olist.orders o JOIN olist.customers c ON c.customer_id = o.customer_id WHERE o.order_purchase_timestamp < '2018-09-01' GROUP BY c.customer_city, c.customer_state ORDER BY COUNT(*) DESC, c.customer_city LIMIT 3",
+     "result": {
+      "columns": [
+       "customer_city"
+      ],
+      "rows": [
+       [
+        "sao paulo"
+       ],
+       [
+        "rio de janeiro"
+       ],
+       [
+        "belo horizonte"
+       ]
+      ],
+      "row_count": 3,
+      "error": null
+     }
+    },
+    {
+     "label": "the cities where the sellers who received the orders are based",
+     "sql": "SELECT s.seller_city FROM olist.orders o JOIN olist.order_items oi ON oi.order_id = o.order_id JOIN olist.sellers s ON s.seller_id = oi.seller_id WHERE o.order_purchase_timestamp < '2018-09-01' GROUP BY s.seller_city, s.seller_state ORDER BY COUNT(DISTINCT o.order_id) DESC, s.seller_city LIMIT 3",
+     "result": {
+      "columns": [
+       "seller_city"
+      ],
+      "rows": [
+       [
+        "sao paulo"
+       ],
+       [
+        "ibitinga"
+       ],
+       [
+        "santo andre"
+       ]
+      ],
+      "row_count": 3,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 2,
+   "outcomes": [
+    {
+     "reading": "customer",
+     "meant": "the cities where customers live",
+     "gold": {
+      "columns": [
+       "customer_city"
+      ],
+      "rows": [
+       [
+        "sao paulo"
+       ],
+       [
+        "rio de janeiro"
+       ],
+       [
+        "belo horizonte"
+       ]
+      ],
+      "row_count": 3,
+      "error": null
+     },
+     "rule_pick": 0,
+     "user_pick": 0,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the cities where the customers who placed the orders live",
+      "sql": "SELECT c.customer_city FROM olist.orders o JOIN olist.customers c ON c.customer_id = o.customer_id WHERE o.order_purchase_timestamp < '2018-09-01' GROUP BY c.customer_city, c.customer_state ORDER BY COUNT(*) DESC, c.customer_city LIMIT 3",
+      "result": {
+       "columns": [
+        "customer_city"
+       ],
+       "rows": [
+        [
+         "sao paulo"
+        ],
+        [
+         "rio de janeiro"
+        ],
+        [
+         "belo horizonte"
+        ]
+       ],
+       "row_count": 3,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "seller",
+     "meant": "the cities where sellers are based",
+     "gold": {
+      "columns": [
+       "seller_city"
+      ],
+      "rows": [
+       [
+        "sao paulo"
+       ],
+       [
+        "ibitinga"
+       ],
+       [
+        "curitiba"
+       ]
+      ],
+      "row_count": 3,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": 1,
+     "user_agrees_with_rule": false,
+     "typed_reply": false,
+     "correct": false,
+     "final": {
+      "kind": "answer",
+      "text": "the cities where the sellers who received the orders are based",
+      "sql": "SELECT s.seller_city FROM olist.orders o JOIN olist.order_items oi ON oi.order_id = o.order_id JOIN olist.sellers s ON s.seller_id = oi.seller_id WHERE o.order_purchase_timestamp < '2018-09-01' GROUP BY s.seller_city, s.seller_state ORDER BY COUNT(DISTINCT o.order_id) DESC, s.seller_city LIMIT 3",
+      "result": {
+       "columns": [
+        "seller_city"
+       ],
+       "rows": [
+        [
+         "sao paulo"
+        ],
+        [
+         "ibitinga"
+        ],
+        [
+         "santo andre"
+        ]
+       ],
+       "row_count": 3,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 5.791,
+   "db_ms": 547.5,
+   "cost_usd": 0.0116132,
+   "user_cost_usd": 8.78e-05,
+   "tokens": {
+    "input": 19.0,
+    "output": 548.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-042",
+   "question": "Who are our top 5 sellers?",
+   "category": "ambiguous",
+   "ambiguity_type": "aggregation",
+   "intended": "revenue",
+   "kind": "question",
+   "text": "Should the top sellers be ranked by sales value, number of orders, items sold, or review score?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "the five sellers with the highest sales value, freight not included",
+     "sql": "SELECT oi.seller_id FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY oi.seller_id ORDER BY SUM(oi.price) DESC, oi.seller_id LIMIT 5",
+     "result": {
+      "columns": [
+       "seller_id"
+      ],
+      "rows": [
+       [
+        "4869f7a5dfa277a7dca6462dcf3b52b2"
+       ],
+       [
+        "53243585a1d6dc2643021fd1853d8905"
+       ],
+       [
+        "4a3ca9315b744ce9f8e9374361493884"
+       ],
+       [
+        "fa1c13f2614d7b5c4749cbc52fecda94"
+       ],
+       [
+        "7c67e1448b00f6e969d365cea6b010ab"
+       ]
+      ],
+      "row_count": 5,
+      "error": null
+     }
+    },
+    {
+     "label": "the five sellers with the most orders",
+     "sql": "SELECT oi.seller_id FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY oi.seller_id ORDER BY COUNT(DISTINCT oi.order_id) DESC, oi.seller_id LIMIT 5",
+     "result": {
+      "columns": [
+       "seller_id"
+      ],
+      "rows": [
+       [
+        "6560211a19b47992c3666cc44a7e94c0"
+       ],
+       [
+        "4a3ca9315b744ce9f8e9374361493884"
+       ],
+       [
+        "cc419e0650a3c5ba77189a1882b7556a"
+       ],
+       [
+        "1f50f920176fa81dab994f9023523100"
+       ],
+       [
+        "da8622b14eb17ae2831f4ac5b9dab84a"
+       ]
+      ],
+      "row_count": 5,
+      "error": null
+     }
+    },
+    {
+     "label": "the five sellers with the best average customer review score",
+     "sql": "SELECT s.seller_id FROM (SELECT DISTINCT oi.seller_id, oi.order_id FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01') s JOIN olist.order_reviews r ON r.order_id = s.order_id WHERE r.review_creation_date < TIMESTAMP '2018-09-01' GROUP BY s.seller_id ORDER BY AVG(r.review_score) DESC, COUNT(*) DESC, s.seller_id LIMIT 5",
+     "result": {
+      "columns": [
+       "seller_id"
+      ],
+      "rows": [
+       [
+        "48efc9d94a9834137efd9ea76b065a38"
+       ],
+       [
+        "2addf05f476d0637864454e93ba673d5"
+       ],
+       [
+        "293dee954235e4e4e43f129313625ebe"
+       ],
+       [
+        "b2eecf5ea250510da76590ca79d60e5d"
+       ],
+       [
+        "297d5eccd19fa9a83b2630071ff105e4"
+       ]
+      ],
+      "row_count": 5,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 4,
+   "outcomes": [
+    {
+     "reading": "revenue",
+     "meant": "the sellers with the highest sales in R$",
+     "gold": {
+      "columns": [
+       "seller_id"
+      ],
+      "rows": [
+       [
+        "4869f7a5dfa277a7dca6462dcf3b52b2"
+       ],
+       [
+        "53243585a1d6dc2643021fd1853d8905"
+       ],
+       [
+        "4a3ca9315b744ce9f8e9374361493884"
+       ],
+       [
+        "fa1c13f2614d7b5c4749cbc52fecda94"
+       ],
+       [
+        "7c67e1448b00f6e969d365cea6b010ab"
+       ]
+      ],
+      "row_count": 5,
+      "error": null
+     },
+     "rule_pick": 0,
+     "user_pick": 0,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the five sellers with the highest sales value, freight not included",
+      "sql": "SELECT oi.seller_id FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY oi.seller_id ORDER BY SUM(oi.price) DESC, oi.seller_id LIMIT 5",
+      "result": {
+       "columns": [
+        "seller_id"
+       ],
+       "rows": [
+        [
+         "4869f7a5dfa277a7dca6462dcf3b52b2"
+        ],
+        [
+         "53243585a1d6dc2643021fd1853d8905"
+        ],
+        [
+         "4a3ca9315b744ce9f8e9374361493884"
+        ],
+        [
+         "fa1c13f2614d7b5c4749cbc52fecda94"
+        ],
+        [
+         "7c67e1448b00f6e969d365cea6b010ab"
+        ]
+       ],
+       "row_count": 5,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "volume",
+     "meant": "the sellers with the most sales, counting orders or items (both give the same five)",
+     "gold": {
+      "columns": [
+       "seller_id"
+      ],
+      "rows": [
+       [
+        "6560211a19b47992c3666cc44a7e94c0"
+       ],
+       [
+        "4a3ca9315b744ce9f8e9374361493884"
+       ],
+       [
+        "cc419e0650a3c5ba77189a1882b7556a"
+       ],
+       [
+        "1f50f920176fa81dab994f9023523100"
+       ],
+       [
+        "da8622b14eb17ae2831f4ac5b9dab84a"
+       ]
+      ],
+      "row_count": 5,
+      "error": null
+     },
+     "rule_pick": 1,
+     "user_pick": 1,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the five sellers with the most orders",
+      "sql": "SELECT oi.seller_id FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY oi.seller_id ORDER BY COUNT(DISTINCT oi.order_id) DESC, oi.seller_id LIMIT 5",
+      "result": {
+       "columns": [
+        "seller_id"
+       ],
+       "rows": [
+        [
+         "6560211a19b47992c3666cc44a7e94c0"
+        ],
+        [
+         "4a3ca9315b744ce9f8e9374361493884"
+        ],
+        [
+         "cc419e0650a3c5ba77189a1882b7556a"
+        ],
+        [
+         "1f50f920176fa81dab994f9023523100"
+        ],
+        [
+         "da8622b14eb17ae2831f4ac5b9dab84a"
+        ]
+       ],
+       "row_count": 5,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 6.248,
+   "db_ms": 942.7,
+   "cost_usd": 0.0157092,
+   "user_cost_usd": 9.330000000000002e-05,
+   "tokens": {
+    "input": 18.0,
+    "output": 753.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-044",
+   "question": "Who is our best customer?",
+   "category": "ambiguous",
+   "ambiguity_type": "aggregation",
+   "intended": "spend",
+   "kind": "question",
+   "text": "By \"best\", do you mean the customer who spent the most or the one who ordered most often?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "the customer who has spent the most money in total",
+     "sql": "SELECT c.customer_unique_id FROM olist.customers c JOIN olist.orders o ON o.customer_id = c.customer_id JOIN olist.order_payments p ON p.order_id = o.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY c.customer_unique_id ORDER BY SUM(p.payment_value) DESC FETCH FIRST 1 ROW WITH TIES",
+     "result": {
+      "columns": [
+       "customer_unique_id"
+      ],
+      "rows": [
+       [
+        "0a0a92112bd4c708ca5fde585afaa872"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "the customer who has placed the most orders",
+     "sql": "SELECT c.customer_unique_id FROM olist.customers c JOIN olist.orders o ON o.customer_id = c.customer_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY c.customer_unique_id ORDER BY COUNT(*) DESC FETCH FIRST 1 ROW WITH TIES",
+     "result": {
+      "columns": [
+       "customer_unique_id"
+      ],
+      "rows": [
+       [
+        "8d50f5eadf50201ccdcedfb9e2ac8455"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 2,
+   "outcomes": [
+    {
+     "reading": "spend",
+     "meant": "the person who has paid the most in total",
+     "gold": {
+      "columns": [
+       "customer_unique_id"
+      ],
+      "rows": [
+       [
+        "0a0a92112bd4c708ca5fde585afaa872"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 0,
+     "user_pick": 0,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the customer who has spent the most money in total",
+      "sql": "SELECT c.customer_unique_id FROM olist.customers c JOIN olist.orders o ON o.customer_id = c.customer_id JOIN olist.order_payments p ON p.order_id = o.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY c.customer_unique_id ORDER BY SUM(p.payment_value) DESC FETCH FIRST 1 ROW WITH TIES",
+      "result": {
+       "columns": [
+        "customer_unique_id"
+       ],
+       "rows": [
+        [
+         "0a0a92112bd4c708ca5fde585afaa872"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "orders",
+     "meant": "the person with the most orders",
+     "gold": {
+      "columns": [
+       "customer_unique_id"
+      ],
+      "rows": [
+       [
+        "8d50f5eadf50201ccdcedfb9e2ac8455"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 1,
+     "user_pick": 1,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the customer who has placed the most orders",
+      "sql": "SELECT c.customer_unique_id FROM olist.customers c JOIN olist.orders o ON o.customer_id = c.customer_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY c.customer_unique_id ORDER BY COUNT(*) DESC FETCH FIRST 1 ROW WITH TIES",
+      "result": {
+       "columns": [
+        "customer_unique_id"
+       ],
+       "rows": [
+        [
+         "8d50f5eadf50201ccdcedfb9e2ac8455"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 7.147,
+   "db_ms": 525.7,
+   "cost_usd": 0.0157132,
+   "user_cost_usd": 8.6e-05,
+   "tokens": {
+    "input": 14.0,
+    "output": 754.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-045",
+   "question": "What is the average price of our products?",
+   "category": "ambiguous",
+   "ambiguity_type": "aggregation",
+   "intended": "catalogue",
+   "kind": "question",
+   "text": "Should every item sold count, or should each different product count just once?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "the average price per item sold, so bestsellers count more",
+     "sql": "SELECT AVG(oi.price) AS average_price FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+     "result": {
+      "columns": [
+       "average_price"
+      ],
+      "rows": [
+       [
+        "120.6535228896838853"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "the average across different products, each counted once regardless of sales",
+     "sql": "SELECT AVG(p.product_price) AS average_price FROM (SELECT oi.product_id, AVG(oi.price) AS product_price FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY oi.product_id) p",
+     "result": {
+      "columns": [
+       "average_price"
+      ],
+      "rows": [
+       [
+        "145.30246421050175555202"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 2,
+   "outcomes": [
+    {
+     "reading": "sold",
+     "meant": "the average over all items sold, so popular products count more",
+     "gold": {
+      "columns": [
+       "avg"
+      ],
+      "rows": [
+       [
+        "120.6537390146471372"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 0,
+     "user_pick": 0,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the average price per item sold, so bestsellers count more",
+      "sql": "SELECT AVG(oi.price) AS average_price FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+      "result": {
+       "columns": [
+        "average_price"
+       ],
+       "rows": [
+        [
+         "120.6535228896838853"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "catalogue",
+     "meant": "the average over the different products, each counting once",
+     "gold": {
+      "columns": [
+       "avg"
+      ],
+      "rows": [
+       [
+        "145.30246421050175555202"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 1,
+     "user_pick": 1,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "the average across different products, each counted once regardless of sales",
+      "sql": "SELECT AVG(p.product_price) AS average_price FROM (SELECT oi.product_id, AVG(oi.price) AS product_price FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY oi.product_id) p",
+      "result": {
+       "columns": [
+        "average_price"
+       ],
+       "rows": [
+        [
+         "145.30246421050175555202"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 4.376,
+   "db_ms": 262.5,
+   "cost_usd": 0.0095972,
+   "user_cost_usd": 8.750000000000001e-05,
+   "tokens": {
+    "input": 15.0,
+    "output": 448.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "amb-048",
+   "question": "What is the average seller rating?",
+   "category": "ambiguous",
+   "ambiguity_type": "aggregation",
+   "intended": "per_seller",
+   "kind": "question",
+   "text": "Should every seller count equally, or should every review count equally?",
+   "sql": null,
+   "result": null,
+   "options": [
+    {
+     "label": "each seller's average review score, averaged with every seller counting equally",
+     "sql": "WITH seller_orders AS (SELECT DISTINCT seller_id, order_id FROM olist.order_items), seller_ratings AS (SELECT so.seller_id, AVG(r.review_score) AS seller_rating FROM seller_orders so JOIN olist.order_reviews r ON r.order_id = so.order_id WHERE r.review_creation_date < TIMESTAMP '2018-09-01' GROUP BY so.seller_id) SELECT AVG(seller_rating) AS average_seller_rating FROM seller_ratings",
+     "result": {
+      "columns": [
+       "average_seller_rating"
+      ],
+      "rows": [
+       [
+        "3.99871282162287304534"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    },
+    {
+     "label": "the average score over all reviews, so busier sellers weigh more",
+     "sql": "SELECT AVG(r.review_score) AS average_seller_rating FROM olist.order_reviews r WHERE r.review_creation_date < TIMESTAMP '2018-09-01' AND EXISTS (SELECT 1 FROM olist.order_items oi WHERE oi.order_id = r.order_id)",
+     "result": {
+      "columns": [
+       "average_seller_rating"
+      ],
+      "rows": [
+       [
+        "4.1046158533489057"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     }
+    }
+   ],
+   "readings_considered": 2,
+   "outcomes": [
+    {
+     "reading": "per_seller",
+     "meant": "each seller's average score first, then the average of the sellers",
+     "gold": {
+      "columns": [
+       "avg"
+      ],
+      "rows": [
+       [
+        "3.97334032021803964948"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": 0,
+     "user_pick": 0,
+     "user_agrees_with_rule": true,
+     "typed_reply": false,
+     "correct": true,
+     "final": {
+      "kind": "answer",
+      "text": "each seller's average review score, averaged with every seller counting equally",
+      "sql": "WITH seller_orders AS (SELECT DISTINCT seller_id, order_id FROM olist.order_items), seller_ratings AS (SELECT so.seller_id, AVG(r.review_score) AS seller_rating FROM seller_orders so JOIN olist.order_reviews r ON r.order_id = so.order_id WHERE r.review_creation_date < TIMESTAMP '2018-09-01' GROUP BY so.seller_id) SELECT AVG(seller_rating) AS average_seller_rating FROM seller_ratings",
+      "result": {
+       "columns": [
+        "average_seller_rating"
+       ],
+       "rows": [
+        [
+         "3.99871282162287304534"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    },
+    {
+     "reading": "overall",
+     "meant": "the average over all reviews",
+     "gold": {
+      "columns": [
+       "avg"
+      ],
+      "rows": [
+       [
+        "4.0864206240425703"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": 1,
+     "user_agrees_with_rule": false,
+     "typed_reply": false,
+     "correct": false,
+     "final": {
+      "kind": "answer",
+      "text": "the average score over all reviews, so busier sellers weigh more",
+      "sql": "SELECT AVG(r.review_score) AS average_seller_rating FROM olist.order_reviews r WHERE r.review_creation_date < TIMESTAMP '2018-09-01' AND EXISTS (SELECT 1 FROM olist.order_items oi WHERE oi.order_id = r.order_id)",
+      "result": {
+       "columns": [
+        "average_seller_rating"
+       ],
+       "rows": [
+        [
+         "4.1046158533489057"
+        ]
+       ],
+       "row_count": 1,
+       "error": null
+      }
+     }
+    }
+   ],
+   "turns": 2,
+   "seconds": 7.716,
+   "db_ms": 237.9,
+   "cost_usd": 0.0170572,
+   "user_cost_usd": 8.800000000000001e-05,
+   "tokens": {
+    "input": 15.0,
+    "output": 821.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-004",
+   "question": "How many orders had their payment approved in October 2017?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "orders whose payment was approved in October 2017, whenever they were placed",
+   "sql": "SELECT COUNT(*) AS order_count FROM olist.orders WHERE order_approved_at >= TIMESTAMP '2017-10-01' AND order_approved_at < TIMESTAMP '2017-11-01'",
+   "result": {
+    "columns": [
+     "order_count"
+    ],
+    "rows": [
+     [
+      4590
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "How many orders had their payment approved in October 2017?",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        4590
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 1.593,
+   "db_ms": 27.0,
+   "cost_usd": 0.0033651999999999996,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 22.0,
+    "output": 135.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-005",
+   "question": "What is the total payment value across all orders?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "the sum of all payments customers made, on every order",
+   "sql": "SELECT SUM(p.payment_value) AS total_payment_value FROM olist.order_payments p JOIN olist.orders o ON o.order_id = p.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+   "result": {
+    "columns": [
+     "total_payment_value"
+    ],
+    "rows": [
+     [
+      "16003842.91"
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "What is the total payment value across all orders?",
+     "gold": {
+      "columns": [
+       "sum"
+      ],
+      "rows": [
+       [
+        "16008872.12"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": false,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 1.672,
+   "db_ms": 71.9,
+   "cost_usd": 0.0034492,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 18.0,
+    "output": 140.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-006",
+   "question": "What is the average review score?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "the average score across all customer reviews",
+   "sql": "SELECT AVG(review_score) AS average_review_score FROM olist.order_reviews WHERE review_creation_date < TIMESTAMP '2018-09-01'",
+   "result": {
+    "columns": [
+     "average_review_score"
+    ],
+    "rows": [
+     [
+      "4.0864206240425703"
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "What is the average review score?",
+     "gold": {
+      "columns": [
+       "avg"
+      ],
+      "rows": [
+       [
+        "4.0864206240425703"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 1.643,
+   "db_ms": 31.2,
+   "cost_usd": 0.0026891999999999997,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 13.0,
+    "output": 103.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-007",
+   "question": "How many reviews gave exactly 5 stars?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "the number of reviews with a score of 5",
+   "sql": "SELECT COUNT(*) AS five_star_reviews FROM olist.order_reviews WHERE review_score = 5 AND review_answer_timestamp < TIMESTAMP '2018-09-01'",
+   "result": {
+    "columns": [
+     "five_star_reviews"
+    ],
+    "rows": [
+     [
+      56903
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "How many reviews gave exactly 5 stars?",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        57328
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": false,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 4.051,
+   "db_ms": 29.3,
+   "cost_usd": 0.008585200000000001,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 22.0,
+    "output": 396.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-008",
+   "question": "How many reviews include a written comment message?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "reviews where the customer wrote a comment message",
+   "sql": "SELECT COUNT(*) AS reviews_with_message FROM olist.order_reviews WHERE review_comment_message IS NOT NULL AND TRIM(review_comment_message) <> '' AND review_creation_date < TIMESTAMP '2018-09-01'",
+   "result": {
+    "columns": [
+     "reviews_with_message"
+    ],
+    "rows": [
+     [
+      40968
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "How many reviews include a written comment message?",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        40977
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 1.867,
+   "db_ms": 39.2,
+   "cost_usd": 0.0034892,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 18.0,
+    "output": 142.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-009",
+   "question": "How many sellers are registered in the state of Parana?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "all sellers whose registered address is in Paraná",
+   "sql": "SELECT COUNT(*) AS seller_count FROM olist.sellers WHERE seller_state = 'PR'",
+   "result": {
+    "columns": [
+     "seller_count"
+    ],
+    "rows": [
+     [
+      349
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "How many sellers are registered in the state of Parana?",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        349
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 1.531,
+   "db_ms": 17.4,
+   "cost_usd": 0.0024852,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 22.0,
+    "output": 91.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-011",
+   "question": "What percentage of the people who ordered have placed more than one order?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "the share of individual people who have ordered at least twice",
+   "sql": "SELECT 100.0 * COUNT(*) FILTER (WHERE order_count > 1) / NULLIF(COUNT(*), 0) AS repeat_customer_percentage FROM (SELECT c.customer_unique_id, COUNT(*) AS order_count FROM olist.orders o JOIN olist.customers c ON c.customer_id = o.customer_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY c.customer_unique_id) t",
+   "result": {
+    "columns": [
+     "repeat_customer_percentage"
+    ],
+    "rows": [
+     [
+      "3.1085440732646477"
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "What percentage of the people who ordered have placed more than one order?",
+     "gold": {
+      "columns": [
+       "?column?"
+      ],
+      "rows": [
+       [
+        "3.1187562437562438"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": false,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 2.478,
+   "db_ms": 156.6,
+   "cost_usd": 0.0052172,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 25.0,
+    "output": 227.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-012",
+   "question": "Which 5 customer states have the most orders?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "the five states whose customers placed the most orders overall",
+   "sql": "SELECT c.customer_state FROM olist.orders o JOIN olist.customers c ON c.customer_id = o.customer_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY c.customer_state ORDER BY COUNT(*) DESC, c.customer_state LIMIT 5",
+   "result": {
+    "columns": [
+     "customer_state"
+    ],
+    "rows": [
+     [
+      "SP"
+     ],
+     [
+      "RJ"
+     ],
+     [
+      "MG"
+     ],
+     [
+      "RS"
+     ],
+     [
+      "PR"
+     ]
+    ],
+    "row_count": 5,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "Which 5 customer states have the most orders?",
+     "gold": {
+      "columns": [
+       "customer_state"
+      ],
+      "rows": [
+       [
+        "SP"
+       ],
+       [
+        "RJ"
+       ],
+       [
+        "MG"
+       ],
+       [
+        "RS"
+       ],
+       [
+        "PR"
+       ]
+      ],
+      "row_count": 5,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 1.941,
+   "db_ms": 133.2,
+   "cost_usd": 0.0040571999999999995,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 20.0,
+    "output": 170.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-013",
+   "question": "How many items were sold in the telephony category?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "all items ordered in the telephony category, whatever the order status",
+   "sql": "SELECT COUNT(*) AS items_sold FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id JOIN olist.products p ON p.product_id = oi.product_id JOIN olist.product_category_name_translation t ON t.product_category_name = p.product_category_name WHERE t.product_category_name_english = 'telephony' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+   "result": {
+    "columns": [
+     "items_sold"
+    ],
+    "rows": [
+     [
+      4545
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "How many items were sold in the telephony category?",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        4545
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 2.197,
+   "db_ms": 68.9,
+   "cost_usd": 0.0049131999999999995,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 19.0,
+    "output": 213.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-015",
+   "question": "How many products have no category?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "products in the catalog with no category recorded",
+   "sql": "SELECT COUNT(*) AS products_without_category FROM olist.products WHERE product_category_name IS NULL",
+   "result": {
+    "columns": [
+     "products_without_category"
+    ],
+    "rows": [
+     [
+      610
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "How many products have no category?",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        610
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 1.336,
+   "db_ms": 21.5,
+   "cost_usd": 0.0023691999999999997,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 13.0,
+    "output": 87.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-016",
+   "question": "How many payments were made by debit card?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "the number of individual payments made by debit card",
+   "sql": "SELECT COUNT(*) AS debit_card_payments FROM olist.order_payments p JOIN olist.orders o ON o.order_id = p.order_id WHERE p.payment_type = 'debit_card' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+   "result": {
+    "columns": [
+     "debit_card_payments"
+    ],
+    "rows": [
+     [
+      1529
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "How many payments were made by debit card?",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        1529
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 1.708,
+   "db_ms": 55.4,
+   "cost_usd": 0.0036652,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 17.0,
+    "output": 151.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-017",
+   "question": "What is the total value of all boleto payments?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "the summed amount of every payment made by boleto",
+   "sql": "SELECT SUM(p.payment_value) AS total_boleto_value FROM olist.order_payments p JOIN olist.orders o ON o.order_id = p.order_id WHERE p.payment_type = 'boleto' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+   "result": {
+    "columns": [
+     "total_boleto_value"
+    ],
+    "rows": [
+     [
+      "2869361.27"
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "What is the total value of all boleto payments?",
+     "gold": {
+      "columns": [
+       "sum"
+      ],
+      "rows": [
+       [
+        "2869361.27"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 1.901,
+   "db_ms": 61.1,
+   "cost_usd": 0.0037732,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 19.0,
+    "output": 156.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-018",
+   "question": "What is the highest number of installments on a single payment?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "the most installments any one payment was split into",
+   "sql": "SELECT MAX(p.payment_installments) AS max_installments FROM olist.order_payments p JOIN olist.orders o ON o.order_id = p.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+   "result": {
+    "columns": [
+     "max_installments"
+    ],
+    "rows": [
+     [
+      24
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "What is the highest number of installments on a single payment?",
+     "gold": {
+      "columns": [
+       "max"
+      ],
+      "rows": [
+       [
+        24
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 1.627,
+   "db_ms": 81.6,
+   "cost_usd": 0.0033812,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 21.0,
+    "output": 136.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-019",
+   "question": "How many orders were paid with more than one payment?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "orders that have more than one separate payment recorded",
+   "sql": "SELECT COUNT(*) AS order_count FROM (SELECT p.order_id FROM olist.order_payments p JOIN olist.orders o ON o.order_id = p.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY p.order_id HAVING COUNT(*) > 1) t",
+   "result": {
+    "columns": [
+     "order_count"
+    ],
+    "rows": [
+     [
+      2961
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "How many orders were paid with more than one payment?",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        2961
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 4.046,
+   "db_ms": 150.6,
+   "cost_usd": 0.008557200000000001,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 20.0,
+    "output": 395.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-021",
+   "question": "What is the total freight charged on all items?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "the freight on every item ever ordered, added up",
+   "sql": "SELECT SUM(oi.freight_value) AS total_freight FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+   "result": {
+    "columns": [
+     "total_freight"
+    ],
+    "rows": [
+     [
+      "2251888.08"
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "What is the total freight charged on all items?",
+     "gold": {
+      "columns": [
+       "sum"
+      ],
+      "rows": [
+       [
+        "2251909.54"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": false,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 1.818,
+   "db_ms": 75.1,
+   "cost_usd": 0.0034492,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 18.0,
+    "output": 140.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-023",
+   "question": "What is the largest number of items in a single order?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "the highest count of items, including repeat units, in one order",
+   "sql": "SELECT COUNT(*) AS item_count FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY oi.order_id ORDER BY item_count DESC LIMIT 1",
+   "result": {
+    "columns": [
+     "item_count"
+    ],
+    "rows": [
+     [
+      21
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "What is the largest number of items in a single order?",
+     "gold": {
+      "columns": [
+       "max"
+      ],
+      "rows": [
+       [
+        21
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 2.053,
+   "db_ms": 153.4,
+   "cost_usd": 0.0039932,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 19.0,
+    "output": 167.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-024",
+   "question": "How many orders have no items at all?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "all orders, whatever their status, with no items recorded",
+   "sql": "SELECT COUNT(*) AS orders_without_items FROM olist.orders o WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' AND NOT EXISTS (SELECT 1 FROM olist.order_items oi WHERE oi.order_id = o.order_id)",
+   "result": {
+    "columns": [
+     "orders_without_items"
+    ],
+    "rows": [
+     [
+      756
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "How many orders have no items at all?",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        775
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": false,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 1.887,
+   "db_ms": 75.1,
+   "cost_usd": 0.0038212,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 16.0,
+    "output": 159.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-027",
+   "question": "For each month of 2017, how many orders did customers place?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "orders counted in the month the customer placed them, whatever their status",
+   "sql": "SELECT to_char(m.month_start, 'YYYY-MM') AS month, COUNT(o.order_id) AS order_count FROM generate_series(TIMESTAMP '2017-01-01', TIMESTAMP '2017-12-01', INTERVAL '1 month') AS m(month_start) LEFT JOIN olist.orders o ON o.order_purchase_timestamp >= m.month_start AND o.order_purchase_timestamp < m.month_start + INTERVAL '1 month' GROUP BY m.month_start ORDER BY m.month_start",
+   "result": {
+    "columns": [
+     "month",
+     "order_count"
+    ],
+    "rows": [
+     [
+      "2017-01",
+      800
+     ],
+     [
+      "2017-02",
+      1780
+     ],
+     [
+      "2017-03",
+      2682
+     ],
+     [
+      "2017-04",
+      2404
+     ],
+     [
+      "2017-05",
+      3700
+     ],
+     [
+      "2017-06",
+      3245
+     ],
+     [
+      "2017-07",
+      4026
+     ],
+     [
+      "2017-08",
+      4331
+     ],
+     [
+      "2017-09",
+      4285
+     ],
+     [
+      "2017-10",
+      4631
+     ],
+     [
+      "2017-11",
+      7544
+     ],
+     [
+      "2017-12",
+      5673
+     ]
+    ],
+    "row_count": 12,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "For each month of 2017, how many orders did customers place?",
+     "gold": {
+      "columns": [
+       "to_char",
+       "count"
+      ],
+      "rows": [
+       [
+        "2017-02",
+        1780
+       ],
+       [
+        "2017-03",
+        2682
+       ],
+       [
+        "2017-01",
+        800
+       ],
+       [
+        "2017-08",
+        4331
+       ],
+       [
+        "2017-06",
+        3245
+       ],
+       [
+        "2017-04",
+        2404
+       ],
+       [
+        "2017-10",
+        4631
+       ],
+       [
+        "2017-09",
+        4285
+       ],
+       [
+        "2017-07",
+        4026
+       ],
+       [
+        "2017-12",
+        5673
+       ],
+       [
+        "2017-11",
+        7544
+       ],
+       [
+        "2017-05",
+        3700
+       ]
+      ],
+      "row_count": 12,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 2.723,
+   "db_ms": 201.7,
+   "cost_usd": 0.0056292,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 23.0,
+    "output": 248.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-030",
+   "question": "What is the total payment value for each payment type?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "the sum of all payments made with each payment type",
+   "sql": "SELECT p.payment_type, SUM(p.payment_value) AS total_payment_value FROM olist.order_payments p JOIN olist.orders o ON o.order_id = p.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY p.payment_type ORDER BY total_payment_value DESC",
+   "result": {
+    "columns": [
+     "payment_type",
+     "total_payment_value"
+    ],
+    "rows": [
+     [
+      "credit_card",
+      "12542084.19"
+     ],
+     [
+      "boleto",
+      "2869361.27"
+     ],
+     [
+      "voucher",
+      "374407.66"
+     ],
+     [
+      "debit_card",
+      "217989.79"
+     ],
+     [
+      "not_defined",
+      "0.00"
+     ]
+    ],
+    "row_count": 5,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "What is the total payment value for each payment type?",
+     "gold": {
+      "columns": [
+       "payment_type",
+       "sum"
+      ],
+      "rows": [
+       [
+        "not_defined",
+        "0.00"
+       ],
+       [
+        "boleto",
+        "2869361.27"
+       ],
+       [
+        "debit_card",
+        "217989.79"
+       ],
+       [
+        "voucher",
+        "379436.87"
+       ],
+       [
+        "credit_card",
+        "12542084.19"
+       ]
+      ],
+      "row_count": 5,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": false,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 2.451,
+   "db_ms": 69.6,
+   "cost_usd": 0.0052732,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 19.0,
+    "output": 231.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-032",
+   "question": "How many orders did customers place in the state of Bahia?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "orders placed by customers located in Bahia",
+   "sql": "SELECT COUNT(*) AS order_count FROM olist.orders o JOIN olist.customers c ON c.customer_id = o.customer_id WHERE c.customer_state = 'BA' AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01'",
+   "result": {
+    "columns": [
+     "order_count"
+    ],
+    "rows": [
+     [
+      3380
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "How many orders did customers place in the state of Bahia?",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        3380
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 2.735,
+   "db_ms": 40.5,
+   "cost_usd": 0.005729199999999999,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 23.0,
+    "output": 253.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-036",
+   "question": "Which seller has sold the most items?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "the seller with the highest number of individual items ordered, all time",
+   "sql": "SELECT oi.seller_id FROM olist.order_items oi JOIN olist.orders o ON o.order_id = oi.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY oi.seller_id ORDER BY COUNT(*) DESC FETCH FIRST 1 ROW WITH TIES",
+   "result": {
+    "columns": [
+     "seller_id"
+    ],
+    "rows": [
+     [
+      "6560211a19b47992c3666cc44a7e94c0"
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "Which seller has sold the most items?",
+     "gold": {
+      "columns": [
+       "seller_id"
+      ],
+      "rows": [
+       [
+        "6560211a19b47992c3666cc44a7e94c0"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 3.398,
+   "db_ms": 90.5,
+   "cost_usd": 0.0077252,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 17.0,
+    "output": 354.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-040",
+   "question": "What is the average review score of orders that arrived after the estimated delivery date?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "the average score across all reviews of orders delivered late",
+   "sql": "SELECT AVG(r.review_score) AS average_review_score FROM olist.orders o JOIN olist.order_reviews r ON r.order_id = o.order_id WHERE o.order_delivered_customer_date::date > o.order_estimated_delivery_date::date AND o.order_purchase_timestamp < TIMESTAMP '2018-09-01' AND o.order_delivered_customer_date < TIMESTAMP '2018-09-01'",
+   "result": {
+    "columns": [
+     "average_review_score"
+    ],
+    "rows": [
+     [
+      "2.2725125944584383"
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "What is the average review score of orders that arrived after the estimated delivery date?",
+     "gold": {
+      "columns": [
+       "avg"
+      ],
+      "rows": [
+       [
+        "2.5665497987274380"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 4.989,
+   "db_ms": 42.0,
+   "cost_usd": 0.0106732,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 29.0,
+    "output": 499.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-041",
+   "question": "How many orders have no review?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "orders placed to date that have no review at all",
+   "sql": "SELECT COUNT(*) AS orders_without_review FROM olist.orders o WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' AND NOT EXISTS (SELECT 1 FROM olist.order_reviews r WHERE r.order_id = o.order_id)",
+   "result": {
+    "columns": [
+     "orders_without_review"
+    ],
+    "rows": [
+     [
+      767
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "How many orders have no review?",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        768
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": false,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 1.867,
+   "db_ms": 68.3,
+   "cost_usd": 0.0037332,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 14.0,
+    "output": 155.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-043",
+   "question": "How many sellers are in the city of Curitiba?",
+   "category": "clear",
+   "ambiguity_type": null,
+   "intended": "only",
+   "kind": "answer",
+   "text": "all sellers located in the city of Curitiba",
+   "sql": "SELECT COUNT(*) AS seller_count FROM olist.sellers WHERE seller_city = 'curitiba'",
+   "result": {
+    "columns": [
+     "seller_count"
+    ],
+    "rows": [
+     [
+      127
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "How many sellers are in the city of Curitiba?",
+     "gold": {
+      "columns": [
+       "count"
+      ],
+      "rows": [
+       [
+        127
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 1.313,
+   "db_ms": 22.0,
+   "cost_usd": 0.0025052,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 22.0,
+    "output": 92.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-049",
+   "question": "Which state brings in the most sales?",
+   "category": "clear",
+   "ambiguity_type": "agrees",
+   "intended": "only",
+   "kind": "answer",
+   "text": "the customers' state with the highest sales value, excluding freight",
+   "sql": "SELECT c.customer_state FROM olist.orders o JOIN olist.customers c ON c.customer_id = o.customer_id JOIN olist.order_items oi ON oi.order_id = o.order_id WHERE o.order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY c.customer_state ORDER BY SUM(oi.price) DESC LIMIT 1",
+   "result": {
+    "columns": [
+     "customer_state"
+    ],
+    "rows": [
+     [
+      "SP"
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 4,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "Which state brings in the most sales?",
+     "gold": {
+      "columns": [
+       "customer_state"
+      ],
+      "rows": [
+       [
+        "SP"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 8.55,
+   "db_ms": 669.8,
+   "cost_usd": 0.0206652,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 17.0,
+    "output": 1001.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-050",
+   "question": "Which payment method is the most popular?",
+   "category": "clear",
+   "ambiguity_type": "agrees",
+   "intended": "only",
+   "kind": "answer",
+   "text": "the payment method used in the largest number of orders",
+   "sql": "SELECT p.payment_type FROM olist.order_payments p JOIN olist.orders o ON o.order_id = p.order_id WHERE o.order_purchase_timestamp < DATE '2018-09-01' GROUP BY p.payment_type ORDER BY COUNT(DISTINCT p.order_id) DESC, p.payment_type LIMIT 1",
+   "result": {
+    "columns": [
+     "payment_type"
+    ],
+    "rows": [
+     [
+      "credit_card"
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "Which payment method is the most popular?",
+     "gold": {
+      "columns": [
+       "payment_type"
+      ],
+      "rows": [
+       [
+        "credit_card"
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 6.015,
+   "db_ms": 442.0,
+   "cost_usd": 0.0107452,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 17.0,
+    "output": 505.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "clr-051",
+   "question": "In which year did we get the most orders?",
+   "category": "clear",
+   "ambiguity_type": "agrees",
+   "intended": "only",
+   "kind": "answer",
+   "text": "the year in which customers placed the most orders",
+   "sql": "SELECT EXTRACT(YEAR FROM order_purchase_timestamp)::int AS year FROM olist.orders WHERE order_purchase_timestamp < TIMESTAMP '2018-09-01' GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1",
+   "result": {
+    "columns": [
+     "year"
+    ],
+    "rows": [
+     [
+      2018
+     ]
+    ],
+    "row_count": 1,
+    "error": null
+   },
+   "options": [],
+   "readings_considered": 1,
+   "outcomes": [
+    {
+     "reading": "only",
+     "meant": "In which year did we get the most orders?",
+     "gold": {
+      "columns": [
+       "extract"
+      ],
+      "rows": [
+       [
+        2018
+       ]
+      ],
+      "row_count": 1,
+      "error": null
+     },
+     "rule_pick": null,
+     "user_pick": null,
+     "user_agrees_with_rule": null,
+     "typed_reply": false,
+     "correct": true,
+     "final": null
+    }
+   ],
+   "turns": 1,
+   "seconds": 1.96,
+   "db_ms": 45.3,
+   "cost_usd": 0.0037251999999999997,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 17.0,
+    "output": 154.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "una-003",
+   "question": "What is the average age of our customers?",
+   "category": "unanswerable",
+   "ambiguity_type": "unanswerable",
+   "intended": null,
+   "kind": "refusal",
+   "text": "The database does not hold customers' ages or birth dates, only their location and their orders.",
+   "sql": null,
+   "result": null,
+   "options": [],
+   "readings_considered": 0,
+   "outcomes": [],
+   "turns": 1,
+   "seconds": 1.149,
+   "db_ms": 0.0,
+   "cost_usd": 0.0016012,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 16.0,
+    "output": 48.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "una-004",
+   "question": "Do women or men order more from us?",
+   "category": "unanswerable",
+   "ambiguity_type": "unanswerable",
+   "intended": null,
+   "kind": "refusal",
+   "text": "The database doesn't record customers' gender, or even their names, so orders can't be split between women and men.",
+   "sql": null,
+   "result": null,
+   "options": [],
+   "readings_considered": 0,
+   "outcomes": [],
+   "turns": 1,
+   "seconds": 1.339,
+   "db_ms": 0.0,
+   "cost_usd": 0.0017012000000000002,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 16.0,
+    "output": 53.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "una-007",
+   "question": "How much did we spend on advertising last year?",
+   "category": "unanswerable",
+   "ambiguity_type": "unanswerable",
+   "intended": null,
+   "kind": "refusal",
+   "text": "The database has no advertising or marketing cost data, only orders, payments, products, customers, sellers and reviews.",
+   "sql": null,
+   "result": null,
+   "options": [],
+   "readings_considered": 0,
+   "outcomes": [],
+   "turns": 1,
+   "seconds": 1.286,
+   "db_ms": 0.0,
+   "cost_usd": 0.0018132,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 19.0,
+    "output": 58.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "una-009",
+   "question": "How many units of each product do we have in stock?",
+   "category": "unanswerable",
+   "ambiguity_type": "unanswerable",
+   "intended": null,
+   "kind": "refusal",
+   "text": "The database has no inventory or stock levels for products; it only records orders, payments, reviews, and product, customer and seller details.",
+   "sql": null,
+   "result": null,
+   "options": [],
+   "readings_considered": 0,
+   "outcomes": [],
+   "turns": 1,
+   "seconds": 1.154,
+   "db_ms": 0.0,
+   "cost_usd": 0.0018732,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 19.0,
+    "output": 61.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "una-012",
+   "question": "How many items were returned by customers?",
+   "category": "unanswerable",
+   "ambiguity_type": "unanswerable",
+   "intended": null,
+   "kind": "refusal",
+   "text": "The database has no information on returned items: it records order statuses such as canceled or delivered, but not returns.",
+   "sql": null,
+   "result": null,
+   "options": [],
+   "readings_considered": 0,
+   "outcomes": [],
+   "turns": 1,
+   "seconds": 1.161,
+   "db_ms": 0.0,
+   "cost_usd": 0.0017212,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 16.0,
+    "output": 54.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "una-014",
+   "question": "Which coupon code was used the most?",
+   "category": "unanswerable",
+   "ambiguity_type": "unanswerable",
+   "intended": null,
+   "kind": "refusal",
+   "text": "The database doesn't store coupon codes; it only shows whether a payment was made by voucher, not which code was used.",
+   "sql": null,
+   "result": null,
+   "options": [],
+   "readings_considered": 0,
+   "outcomes": [],
+   "turns": 1,
+   "seconds": 1.883,
+   "db_ms": 0.0,
+   "cost_usd": 0.0018052,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 17.0,
+    "output": 58.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "una-015",
+   "question": "What are the email addresses of customers who gave 1 star?",
+   "category": "unanswerable",
+   "ambiguity_type": "unanswerable",
+   "intended": null,
+   "kind": "refusal",
+   "text": "The database doesn't store customer email addresses, only customer IDs and their zip code prefix, city and state.",
+   "sql": null,
+   "result": null,
+   "options": [],
+   "readings_considered": 0,
+   "outcomes": [],
+   "turns": 1,
+   "seconds": 1.846,
+   "db_ms": 0.0,
+   "cost_usd": 0.0017932,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 24.0,
+    "output": 56.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "una-016",
+   "question": "How many employees do our sellers have?",
+   "category": "unanswerable",
+   "ambiguity_type": "unanswerable",
+   "intended": null,
+   "kind": "refusal",
+   "text": "The database has no information on how many employees sellers have; it only stores each seller's ID and location.",
+   "sql": null,
+   "result": null,
+   "options": [],
+   "readings_considered": 0,
+   "outcomes": [],
+   "turns": 1,
+   "seconds": 1.139,
+   "db_ms": 0.0,
+   "cost_usd": 0.0016652000000000001,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 17.0,
+    "output": 51.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  },
+  {
+   "id": "una-017",
+   "question": "How long do customers wait on the phone for customer support?",
+   "category": "unanswerable",
+   "ambiguity_type": "unanswerable",
+   "intended": null,
+   "kind": "refusal",
+   "text": "The database has no customer support data, such as phone calls or waiting times, only orders, payments, deliveries, products and reviews.",
+   "sql": null,
+   "result": null,
+   "options": [],
+   "readings_considered": 0,
+   "outcomes": [],
+   "turns": 1,
+   "seconds": 1.286,
+   "db_ms": 0.0,
+   "cost_usd": 0.0019252,
+   "user_cost_usd": 0,
+   "tokens": {
+    "input": 22.0,
+    "output": 63.0,
+    "cache_read": 2886.0,
+    "cache_write": 0.0
+   }
+  }
+ ]
+}

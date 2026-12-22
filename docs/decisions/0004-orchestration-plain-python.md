@@ -1,7 +1,9 @@
 # 0004. Orchestration: plain Python + Pydantic (D4)
 
-- **Status:** Provisional. Bishow picked the recommended option on 2026-12-16 before it had been explained to him; he will confirm or change it once taught (CLAUDE.md §13.1)
-- **Date:** 2026-12-16
+- **Status:** Accepted. Chosen 2026-12-16 before it had been explained; confirmed by Bishow on 2026-12-18
+  after being taught the three options and running
+  [scripts/learn/pydantic_demo.py](../../scripts/learn/pydantic_demo.py)
+- **Date:** 2026-12-16 (confirmed 2026-12-18)
 - **Decided by:** Bishow
 
 ## Context
@@ -29,7 +31,24 @@ output, and the Anthropic SDK called directly. No orchestration framework. Addin
 
 ## Bishow's reason (his words)
 
-> _Pending: Bishow to write one or two sentences._
+> Python + Pydantic is needed in this project, because our project needs to show the AI's capability to
+> answer in ambiguity: we need to handle the edge cases in the plain English the user types, our AI
+> converting it to SQL, and how it pushes back before sending the wrong thing. LangGraph is similar but not
+> as manual: it is a framework where the decision-making etc. is set up. We could use it, but if we're going
+> to go manual, we might as well go fully. LangChain is a prepared package; it doesn't make sense to build
+> this project in LangChain.
+
+_(2026-12-18, spelling and punctuation corrected only.)_
+
+**Session notes, given to Bishow on 2026-12-18:**
+
+- Pydantic doesn't detect ambiguity or push back. Claude, prompted by our code, detects it, and our code
+  decides to ask. Pydantic guarantees the detector's answer has a shape the code can trust, and rejects it
+  otherwise (the demo).
+- In LangGraph the decisions are still ours: we write each step and the condition that picks the next one.
+  What LangGraph adds is the wiring: running steps in order, pausing for the user, saving progress.
+- Bishow wants to learn LangGraph and LangChain too. Optional, decided later: after M4, rebuild only the
+  clarify loop in LangGraph and compare the two versions.
 
 ## Trade-offs accepted
 

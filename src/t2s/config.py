@@ -30,3 +30,10 @@ class Settings(BaseSettings):
 
     # Where the downloaded Olist CSVs live (gitignored).
     data_dir: Path = Path("data/raw")
+
+    # Claude API. The key is optional so that the database tools and tests work without one.
+    anthropic_api_key: SecretStr | None = None
+    # Hard cap on total API spend, counted in cache_dir/ledger.jsonl. No call starts once it is reached.
+    t2s_budget_usd: float = 5.00
+    # Saved model replies and the spend ledger (gitignored).
+    cache_dir: Path = Path(".cache/llm")

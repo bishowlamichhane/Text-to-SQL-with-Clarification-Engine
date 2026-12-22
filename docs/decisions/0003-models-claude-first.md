@@ -47,6 +47,19 @@ Bishow works from his home PC (noted at the end of CLAUDE.md). To keep that chea
 Opus 5.5, so the baseline is strong and the headline can't be dismissed as "the baseline was weak"; try Haiku
 5.5 and Sonnet 5.5 on detection at M4/M5 and keep them only where the eval allows.
 
+**Update 2026-12-22: Claude Opus 5.6 replaces Opus 5.5 as the Opus model.** Bishow asked for builds to target
+`claude-opus-5-6` from now on. No code or prompt called a model yet, so nothing had to be migrated. Which
+model runs each stage is still settled before M2. What it means for the M2 code:
+
+- Same price as Opus 5.5 ($4 / $20 per million tokens). It requires 30-day data retention.
+- Structured outputs can end with `stop_reason: "schema_enforcement_failed"`: check `stop_reason` before
+  parsing, and count these cases in the eval.
+- Thinking can't be turned off. Start at effort `medium` (the default), set it explicitly, and compare levels on
+  the dev split.
+- Prompt lines from Anthropic's
+  [Opus 5.6 prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6)
+  are added only for a behavior seen in an eval run and confirmed by Bishow.
+
 ## Bishow's reason (his words)
 
 > claude for now.

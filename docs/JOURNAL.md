@@ -4,6 +4,38 @@ One entry per working session: what we did, what broke, what we learned. Newest 
 
 ---
 
+## 2026-12-17/18: home PC, first real fresh clone
+
+**What we did**
+
+- Identity check: `bishowlamichhane` / personal email, as CLAUDE.md §3 requires.
+- Bishow cloned the repo from GitHub on his home PC and ran the documented setup. Result: Olist downloaded,
+  checksums matched, all 9 tables loaded with the expected row counts, read-only role created, then
+  **22 passed in 6.68 s** (Python 3.12.16, installed by uv). This is the first real fresh clone; until now the
+  check had only been simulated.
+- No Smart App Control problem on this PC: the venv on `D:` works, so the `C:` venv workaround stays a
+  first-PC note only.
+- Checked that the two "orders in November 2017" queries in `STATUS.md` run as written in PowerShell: 7,544 by
+  purchase date, 4,670 by delivery date (same as on 16 Dec).
+
+**What broke, and the fix**
+
+1. **`docker compose up` failed: "line 1: key cannot contain a space".** `.env` had been made by copying the
+   file's text from the GitHub web page, not with `cp`. GitHub's page header ("Dec 16 at 4:45 PM") became
+   line 1 and every blank line was doubled. Fix: `cp .env.example .env`. Its values were identical to the
+   template, so nothing was lost.
+2. **`uv: command not found`.** uv, a listed prerequisite, wasn't installed. Installed with the official
+   Windows command (docs.astral.sh/uv), then Cursor was restarted so its terminals saw the new PATH.
+3. **uv warned "Failed to hardlink files; falling back to full copy".** Harmless: uv's cache is on `C:` and the
+   project on `D:`, and hard links can't cross drives. It copies instead (installed 28 packages in 1.6 s).
+
+**What we learned**
+
+- Make `.env` with `cp`, never by copying from a web page: the page adds text that isn't in the file.
+- After installing a command-line tool on Windows, restart the editor: its terminals keep the old PATH.
+
+---
+
 ## 2026-12-16: kick-off, decisions D1–D4, M0 database
 
 **What we did**
@@ -76,3 +108,28 @@ One entry per working session: what we did, what broke, what we learned. Newest 
 **Next:** on the home PC, finish the teaching: Bishow runs the two queries, confirms or changes D1, D2 and D4
 with his own reasons, then learns and explains back the read-only role and the checksums (3 M0 questions).
 Then M0 goes to the mentor. M1 after that.
+
+## 2026-12-22: from no AI code to a measured engine
+
+**What we did**
+
+- Bishow delegated delivery and set the goal: publish on LinkedIn. Claude Opus 5.6 became the default model.
+- Built the SQL guard, the safe executor, the model client (disk cache, spend ledger, hard cap), the baseline and the
+  engine. Then 120 questions with gold SQL, a scorer, a simulated user, a runner and a report tool.
+- Ran both systems on dev, twice. Results are in STATUS.md. Total API spend that day up to here: about $1.37.
+
+**What broke**
+
+1. The scorer's own check (`oracle` must get 100%) failed at 96%. Postgres had run out of shared memory and we scored
+   that as a wrong answer (issue 0001).
+2. Clear questions scored 74-78% because the gold SQL ignored a rule we had given the models (issue 0002).
+3. The engine didn't ask about "orders in November 2017", the example this project is built on (issue 0003, open). That
+   is also a test item, so its outcome was seen early. Noted in the issue.
+4. Windows cleared the temp folder in the middle of the work. No project files were lost, but the script that first
+   generated the test set was. The `.jsonl` file is now the only source.
+
+**What we learned**
+
+- Check the scorer with a system that must be right and one that must be wrong before paying for a real run.
+- On ambiguous questions the baseline scored exactly the ceiling for a system that never asks (46.9%). Its SQL is fine. The
+  missing piece is information only the user has.

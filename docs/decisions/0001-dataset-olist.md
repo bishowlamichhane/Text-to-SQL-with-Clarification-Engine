@@ -1,7 +1,8 @@
 # 0001. Dataset: Olist Brazilian e-commerce (D1)
 
-- **Status:** Provisional. Bishow picked the recommended option on 2026-12-16 before it had been explained to him; he will confirm or change it once taught (CLAUDE.md §13.1)
-- **Date:** 2026-12-16
+- **Status:** Accepted. Chosen 2026-12-16 before it had been explained; confirmed by Bishow on 2026-12-18
+  after being taught it and running the two "November 2017" queries himself (7,544 vs 4,670)
+- **Date:** 2026-12-16 (confirmed 2026-12-18)
 - **Decided by:** Bishow
 
 ## Context
@@ -50,7 +51,14 @@ engine exists. If we do, check the Spider licence for AmbiQT and resolve AMBROSI
 
 ## Bishow's reason (his words)
 
-> _Pending: Bishow to write one or two sentences._
+> Olist is a free dataset of an online Brazilian marketplace, which provides e-commerce data for
+> non-commercial use. Use it, because since this is text-to-SQL, we need data to query against.
+
+_(2026-12-18, spelling corrected only.)_
+
+**Session note:** this reason holds for any dataset. What sets Olist apart from Chinook or a synthetic schema
+is the real ambiguity in the Context table above, which Bishow checked himself (7,544 vs 4,670). The
+comparison, and what we gave up, is M0 question 1 in [docs/LEARNING.md](../LEARNING.md).
 
 ## Trade-offs accepted
 
