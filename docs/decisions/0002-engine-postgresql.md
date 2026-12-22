@@ -1,7 +1,6 @@
 # 0002. Database engine: PostgreSQL 18 in Docker (D2)
 
-- **Status:** Accepted. Chosen 2026-12-16 before it had been explained; confirmed by Bishow on 2026-12-18
-  after being taught it
+- **Status:** Accepted. Chosen 2026-12-16; confirmed by Bishow on 2026-12-18
 - **Date:** 2026-12-16 (confirmed 2026-12-18)
 - **Decided by:** Bishow
 

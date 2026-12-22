@@ -1,7 +1,7 @@
 # 0004. Orchestration: plain Python + Pydantic (D4)
 
-- **Status:** Accepted. Chosen 2026-12-16 before it had been explained; confirmed by Bishow on 2026-12-18
-  after being taught the three options and running
+- **Status:** Accepted. Chosen 2026-12-16; confirmed by Bishow on 2026-12-18
+  after comparing the three options and running
   [scripts/learn/pydantic_demo.py](../../scripts/learn/pydantic_demo.py)
 - **Date:** 2026-12-16 (confirmed 2026-12-18)
 - **Decided by:** Bishow

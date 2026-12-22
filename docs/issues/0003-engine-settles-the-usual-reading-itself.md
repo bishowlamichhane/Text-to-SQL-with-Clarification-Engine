@@ -48,6 +48,6 @@ is only asked when the answers differ. If the question really has one reading, l
 
 ## Decision
 
-Bishow left the choice to the project session ("do whatever u think is fine", 22 Dec). The original prompt was restored, and the
+Bishow left the choice to the project session (22 Dec). The original prompt was restored, and the
 final test ran on it. On test the engine missed 6 of 24 ambiguous questions ([run](../../evals/results/20261222T153447-engine-test.json)), 4 of them about dates or
 periods. Listed as a limit in the README.

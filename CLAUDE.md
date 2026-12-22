@@ -351,17 +351,13 @@ uv run python -m pytest                                 # expect: all passed
 - `.env` and `data/raw/` are never committed, so the home PC needs the steps above even though the code is on
   GitHub.
 
-### 13.3 How to work with Bishow (learned 16 Dec)
+### 13.3 How to work with Bishow
 
-- **Teach from the ground up and check, don't assume.** His production AI experience (§0, §4) is real, but the
-  names of Python data tools and datasets may be new to him: on 16 Dec he didn't know Olist or Pydantic.
-  Explain one concept at a time in plain words, use an example from this project's own data, give him a
-  command to run himself, then ask him to say it back.
-- **Teach before asking for a decision.** Don't hand him a multiple-choice decision about things he hasn't
-  been taught. On 16 Dec that produced choices he couldn't explain.
-- **Terminal:** give PowerShell commands and say which terminal to use (Cursor terminal panel → the arrow next
-  to `+` → PowerShell). He once ran a PowerShell command in an MSYS2 bash terminal.
-- He wants to be guided step by step: say what to do, in order, and what he should see.
+- **Building:** lead. Build, test and report at checkpoints; ask only for decisions and things only he can do.
+- **Explaining:** guide. Start from the idea and the logic, with an example from this project's own data. Bring in code or
+  files only when he asks.
+- **Decisions:** explain the options in plain words before asking him to choose.
+- **Terminal:** give PowerShell commands and say what he should see.
 
 ### 13.4 D3 (models): Claude only for now; Claude + Ollama later
 

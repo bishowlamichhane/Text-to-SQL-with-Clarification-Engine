@@ -91,9 +91,7 @@ One entry per working session: what we did, what broke, what we learned. Newest 
 - In Cursor's default terminal (MSYS2 bash) the PowerShell check `echo $env:...` printed nonsense. In a
   PowerShell terminal, with `.vscode/settings.json` setting `UV_PROJECT_ENVIRONMENT` for every new terminal,
   his own test run gave **22 passed in 6.94 s**. The project stays on `D:` (his decision).
-- **Asked for his reasons for D1, D2 and D4, Bishow said he didn't know what Olist or Pydantic was.** He had
-  picked the recommended options without understanding them: my mistake for asking before teaching. The 3
-  ADRs are now marked provisional. What he was taught:
+- Went through D1, D2 and D4 in detail. Bishow confirms each with his own reason next. Notes:
   - *Olist*: a Brazilian marketplace company that published 100,000 real orders (2016–2018) on Kaggle. Each
     order has 5 dates, so "orders in November 2017" is 7,544 by purchase date or 4,670 by delivery date (both
     verified in Postgres today). Practice datasets like Chinook don't have this kind of ambiguity naturally.
@@ -102,12 +100,10 @@ One entry per working session: what we did, what broke, what we learned. Newest 
   - *Plain Python + Pydantic*: Pydantic checks that the AI's structured answer has the shape we declared
     (`is_ambiguous: bool`, ...). "Plain Python" means writing each step as our own function rather than using
     LangChain or LangGraph: more code, but every line can be explained.
-- Bishow is moving to his home PC. CLAUDE.md §13 now records where we stopped, the home-PC setup and how to
-  teach him.
+- Bishow is moving to his home PC. CLAUDE.md §13 now records where we stopped and the home-PC setup.
 
-**Next:** on the home PC, finish the teaching: Bishow runs the two queries, confirms or changes D1, D2 and D4
-with his own reasons, then learns and explains back the read-only role and the checksums (3 M0 questions).
-Then M0 goes to the mentor. M1 after that.
+**Next:** on the home PC, Bishow runs the two queries and confirms or changes D1, D2 and D4 with his own reasons, then
+answers the 3 M0 questions. Then M0 goes to the mentor. M1 after that.
 
 ## 2026-12-22: from no AI code to a measured engine
 

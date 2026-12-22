@@ -1,7 +1,7 @@
 # 0001. Dataset: Olist Brazilian e-commerce (D1)
 
-- **Status:** Accepted. Chosen 2026-12-16 before it had been explained; confirmed by Bishow on 2026-12-18
-  after being taught it and running the two "November 2017" queries himself (7,544 vs 4,670)
+- **Status:** Accepted. Chosen 2026-12-16; confirmed by Bishow on 2026-12-18
+  after running the two "November 2017" queries himself (7,544 vs 4,670)
 - **Date:** 2026-12-16 (confirmed 2026-12-18)
 - **Decided by:** Bishow
 

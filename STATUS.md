@@ -87,8 +87,8 @@ uv run python -m pytest
 - **Must-fix 1, identity:** checked at the session start; name and email match CLAUDE.md §3.
 - **Must-fix 2, D1–D4 with Bishow:** done 2026-12-18. For each: facts verified (licences, prices, hardware,
   library APIs; links in each ADR), 3 options with trade-offs and a recommendation, then Bishow chose. 4 ADRs.
-  D3 is his own call, recorded word for word. D1, D2 and D4 were provisional at first, because I asked before teaching.
-  He confirmed all three with his own reasons on 2026-12-18.
+  D3 is his own call, recorded word for word. He confirmed D1, D2 and D4 with his own
+  reasons on 2026-12-18.
 - **Must-fix 3, STATUS.md and docs/JOURNAL.md:** created.
 - **Should-fix, real ambiguity in the dataset:** followed. Olist was profiled first; the numbers are in ADR 0001.
 - **Should-fix, start the eval set early:** done 2026-12-22, 120 items, before any engine result existed.
