@@ -17,6 +17,21 @@
 Option 2 on GitHub Pages, labelled as a replay, plus `python -m t2s.ask` for live questions on your own machine. A
 hosted live app can come after the post.
 
+**Redesign, same day.** Bishow asked for a light page that tells the story in one scroll, that a shop owner understands,
+with the SQL visible. So the list of questions with a switch became five steps: one question with two right answers, both
+versions of the engine on it, when it asks, the test, what it costs and misses.
+
+The first try opened with the revenue question, a slogan and a receipt. Bishow turned it down: "freight" is a trade word,
+the layout looked generated, and the difference between the versions wasn't clear. The second try opened with the average
+delivery time, 12.56 or 9.33 days. Bishow turned that down too: a visitor sees a slow shop before they see two answers.
+
+The page now opens with "How many products did we sell in 2017?": 50,864 items, or 17,273 different products. It is drawn as
+nine things sold and three products, because each product sold about three times. The two versions are stacked, each with
+its result and a verdict: what you meant, or not and by how much. A colour always stands for one answer: in the drawing, the
+button, the number and the part of the SQL that differs. Green and coral only ever mean "what you meant" and "not what you
+meant". Bishow also asked for no dollar amounts, so the page and README give the running cost as a ratio (1.7 times). The
+amounts stay in `SHOWCASE.md` and the result files.
+
 ## Trade-offs accepted
 
 A visitor can't test their own question without cloning the repo.

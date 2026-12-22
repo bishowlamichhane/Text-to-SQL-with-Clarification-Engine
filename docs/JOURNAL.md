@@ -140,3 +140,16 @@ answers the 3 M0 questions. Then M0 goes to the mentor. M1 after that.
   questions averaged over every meaning, 17 to 23 of 24 when the person means the most common one.
 - Built the replay page, the README chart, a 40-second video and the case study. The page's first version had layout faults
   that only showed in screenshots, so pages get looked at, not just tested. API spend so far: $2.42.
+- Bishow asked for a redesign: light, one page, a story a shop owner follows, SQL visible. Rebuilt the page, the README
+  chart, the video, and added a link-preview image. No API calls; every number still comes from the two test runs.
+- Found while checking: the recorder's caption box shared an id with a paragraph on the new page, so the video had no
+  captions. Only the frames showed it. The page also needed the two readings behind "Which city spends the most with us?",
+  which the run file doesn't store. They were taken from the saved model reply, run again, and saved next to the run.
+- Bishow turned that version down: "freight" means little to a recruiter, the first screen looked generated, and the
+  difference between the two versions wasn't clear. Second version: opens with the delivery-time question (12.56 or 9.33
+  days, drawn to scale), stacks the two versions with a verdict on each, and explains trade words where they appear in the
+  recorded text.
+- Bishow turned the delivery-time opening down as well: 12.56 days makes the shop look slow, and two sentences were hard to
+  read. Third version: opens with products sold in 2017 (50,864 items or 17,273 different products), drawn as things you can
+  count. The versions are now called "without asking" and "asking first", and dollar amounts became a ratio. What we learned:
+  the first example has to need no explaining, and its numbers mustn't raise a question of their own.

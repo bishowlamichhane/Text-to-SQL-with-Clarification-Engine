@@ -1,0 +1,41 @@
+{
+  "run_id": "20261222T153447-engine-test",
+  "item": "clr-053",
+  "question": "Which city spends the most with us?",
+  "about": "The run file stores only how many readings the engine compared for this question (2). These are the two readings from the same saved model reply, with their queries run again on the same data. Both give the same answer, which is why the engine did not ask. tests/test_demo.py re-runs them.",
+  "unused_question": "Should spending include freight, or only the price of the items?",
+  "readings": [
+    {
+      "label": "the city whose customers paid the most in total, freight included",
+      "sql": "SELECT c.customer_city FROM olist.customers c JOIN olist.orders o ON o.customer_id = c.customer_id JOIN olist.order_payments p ON p.order_id = o.order_id GROUP BY c.customer_city, c.customer_state ORDER BY SUM(p.payment_value) DESC LIMIT 1",
+      "result": {
+        "columns": [
+          "customer_city"
+        ],
+        "rows": [
+          [
+            "sao paulo"
+          ]
+        ],
+        "row_count": 1,
+        "error": null
+      }
+    },
+    {
+      "label": "the city whose customers bought the most in item value, freight excluded",
+      "sql": "SELECT c.customer_city FROM olist.customers c JOIN olist.orders o ON o.customer_id = c.customer_id JOIN olist.order_items i ON i.order_id = o.order_id GROUP BY c.customer_city, c.customer_state ORDER BY SUM(i.price) DESC LIMIT 1",
+      "result": {
+        "columns": [
+          "customer_city"
+        ],
+        "rows": [
+          [
+            "sao paulo"
+          ]
+        ],
+        "row_count": 1,
+        "error": null
+      }
+    }
+  ]
+}

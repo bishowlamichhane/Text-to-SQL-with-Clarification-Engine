@@ -7,7 +7,7 @@ quiet when it doesn't. Measured with and without asking on 60 held-back question
 
 ## Headline numbers (test split, 22 December 2026, commit `f0bb73f`)
 
-| | Never asks | Asks first |
+| | Without asking | Asking first |
 | --- | --- | --- |
 | Ambiguous, averaged over every meaning | [43.8%](evals/results/20261222T153421-baseline-test.json) | [82.6%](evals/results/20261222T153447-engine-test.json) |
 | Ambiguous, most common meaning | [17 of 24](evals/results/20261222T153421-baseline-test.json) | [23 of 24](evals/results/20261222T153447-engine-test.json) |
@@ -35,9 +35,9 @@ Reproduce: `uv run python -m t2s.evals.run --system baseline --split test`, then
 
 ## Links and media
 
-- Replay page: https://bishowlamichhane.github.io/Text-to-SQL-with-Clarification-Engine/ (live once GitHub Pages is switched on)
+- Replay page: https://bishowlamichhane.github.io/Text-to-SQL-with-Clarification-Engine/
 - Video: [docs/media/demo.mp4](docs/media/demo.mp4) · GIF: [docs/media/demo.gif](docs/media/demo.gif) ·
-  Chart: [docs/results.svg](docs/results.svg)
+  Chart: [docs/results.svg](docs/results.svg) · Link preview: [docs/media/preview.png](docs/media/preview.png)
 
 ## Tools used
 

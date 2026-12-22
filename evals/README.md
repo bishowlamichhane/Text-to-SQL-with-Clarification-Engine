@@ -37,4 +37,7 @@ Each one is scored once for every reading the user could have meant.
   can't match two meanings. On dev its ceiling is 46.9%.
 - **Intended:** the user means the most common reading. This is the view that is kindest to the baseline.
 
+`results/*-engine-test-clr-053-readings.json` holds the two readings behind one question the engine answered without
+asking. The run file stores only their count; a test runs both queries again.
+
 Data: Olist, CC BY-NC-SA 4.0. The questions and results derived from it carry the same licence.

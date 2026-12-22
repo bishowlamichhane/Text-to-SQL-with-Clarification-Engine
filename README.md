@@ -1,23 +1,26 @@
 # Text-to-SQL that asks first
 
-"What was our revenue in November 2017?" On the real store data used here, that question has three right answers:
-R$1,010,271 (item prices), R$1,179,144 (with freight) or R$1,194,883 (what customers paid). A text-to-SQL system picks one.
-The SQL runs, the number looks fine, and it may answer a question nobody asked.
+"How many products did we sell in 2017?" On the real store data used here, that question has two right answers: 50,864 if
+you count every item sold, or 17,273 if you count each product once. Normally, a text-to-SQL system guesses. The SQL runs,
+the number looks fine, and it may answer a question nobody asked.
 
 This engine works out every likely meaning, runs the SQL for each, and asks **one** question, but only when the answers
 differ.
 
 **[Try the replay](https://bishowlamichhane.github.io/Text-to-SQL-with-Clarification-Engine/)** (60 recorded test questions, with and without asking, mistakes included)
 
-![The same question answered without asking, then with one clarifying question](docs/media/demo.gif)
+![One question with two right answers, first without asking, then with one clarifying question](docs/media/demo.gif)
 
 ## Result
 
-![Correct answers with and without asking](docs/results.svg)
+![24 ambiguous questions as columns, one square per meaning. Green means you get the number you meant. Without asking, one square per column is green. With asking, most are](docs/results.svg)
+
+Each column is one ambiguous question and each square is one thing the person could have meant. Every question counts the
+same, and the ones the engine gets fully right come first.
 
 60 test questions, run once per version. Both versions use the same model, data notes and settings.
 
-| | Never asks | Asks first |
+| | Without asking | Asking first |
 | --- | --- | --- |
 | Ambiguous, averaged over every meaning (24) | 43.8% | **82.6%** |
 | Ambiguous, the person means the most common one (24) | 70.8% (17) | **95.8%** (23) |
@@ -26,9 +29,9 @@ differ.
 | Needless questions on clear items | 0 of 27 | 1 of 27 |
 | Asked when it should have | never | 18 of 24 |
 | First reply, median / 95th percentile | 1.7 s / 3.1 s | 2.2 s / 5.8 s |
-| Cost per question / per correct answer | $0.0038 / $0.0049 | $0.0065 / $0.0070 |
+| Running cost per question | 1× | 1.7× |
 
-Result files: [never asks](evals/results/20261222T153421-baseline-test.json), [asks first](evals/results/20261222T153447-engine-test.json).
+Result files: [without asking](evals/results/20261222T153421-baseline-test.json), [asking first](evals/results/20261222T153447-engine-test.json).
 
 **A smarter model wouldn't close the gap.** One answer can't match two or three meanings, so a system that never asks can't
 score above 43.8% on the first row. It scored exactly 43.8%. Its SQL is fine; it lacks something only the person knows.
