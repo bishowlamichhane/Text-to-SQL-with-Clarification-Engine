@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text-to-SQL that asks first</title>
+<meta name="description" content="Replay of a text-to-SQL engine that asks one question when a question has more than one right answer, measured with and without it.">
+<meta property="og:title" content="Text-to-SQL that asks first">
+<meta property="og:description" content="One question, three right answers. See what an AI says with and without a clarifying question, on 60 recorded test questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --ground: #eef1f4; --surface: #ffffff; --sunken: #f6f8fa; --line: #d9dfe5;
+  --ink: #16202b; --ink-2: #55616e;
+  --asks: #257de0; --never: #f47230; --asks-ink: #1558a8; --asks-pale: #e6f0fc;
+  --good: #0b6b2b; --bad: #a92020;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ground: #10151b; --surface: #191f27; --sunken: #212933; --line: #323c48;
+    --ink: #eef2f6; --ink-2: #a5b0bc;
+    --asks: #338ced; --never: #e76624; --asks-ink: #8fc1fb; --asks-pale: #1c314a;
+    --good: #69cf86; --bad: #ff9a94;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 16px/1.5 "Schibsted Grotesk", system-ui, sans-serif; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(28px, 4.2vw, 44px); line-height: 1.08; letter-spacing: -.025em; font-weight: 700; text-wrap: balance; }
+h2 { font-size: 24px; line-height: 1.2; letter-spacing: -.015em; font-weight: 700; }
+h3 { font-size: 16px; font-weight: 600; }
+a { color: var(--asks-ink); text-underline-offset: 3px; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--asks); outline-offset: 2px; }
+.small { font-size: 14px; color: var(--ink-2); }
+
+header.wrap { padding-block: 48px 32px; }
+header .lead { max-width: 62ch; margin-top: 14px; font-size: 18px; }
+header .meta { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+
+.app { display: grid; grid-template-columns: 340px minmax(0, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.picker { border-right: 1px solid var(--line); display: flex; flex-direction: column; height: 700px; }
+.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 12px; border-bottom: 1px solid var(--line); }
+.kinds button { border: 0; background: none; border-radius: 6px; padding: 7px 10px; text-align: left; cursor: pointer; font-size: 14px; display: flex; justify-content: space-between; color: var(--ink-2); }
+.kinds button:hover { background: var(--sunken); }
+.kinds button[aria-pressed=true] { background: var(--sunken); color: var(--ink); font-weight: 600; }
+.list { list-style: none; margin: 0; padding: 8px; overflow-y: auto; flex: 1; }
+.list button { width: 100%; border: 0; background: none; text-align: left; padding: 9px 10px; border-radius: 6px; cursor: pointer; font-size: 15px; line-height: 1.35; }
+.list button:hover { background: var(--sunken); }
+.list button[aria-current=true] { background: var(--asks-pale); font-weight: 600; }
+.select-row { display: none; }
+
+.stage { padding: 20px 28px 28px; min-width: 0; height: 700px; overflow-y: auto; }
+.switch { display: inline-flex; background: var(--sunken); border: 1px solid var(--line); border-radius: 8px; padding: 3px; }
+.switch label { position: relative; cursor: pointer; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.switch span { display: flex; align-items: center; gap: 8px; padding: 7px 16px; border-radius: 6px; font-weight: 500; color: var(--ink-2); }
+.switch input:checked + span { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--line); }
+.switch input:focus-visible + span { outline: 3px solid var(--asks); outline-offset: 2px; }
+.key { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.key.asks { background: var(--asks); } .key.never { background: var(--never); }
+
+.said { margin: 24px 0 0; font-size: 26px; line-height: 1.22; font-weight: 600; letter-spacing: -.015em; max-width: 30ch; text-wrap: balance; }
+.reply { margin-top: 20px; }
+.reply > * + * { margin-top: 14px; }
+.reply > .answer { margin-top: 26px; }
+.ask { font-size: 18px; max-width: 56ch; }
+.options { display: grid; gap: 8px; max-width: 620px; }
+.options button { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; cursor: pointer; transition: border-color .12s, background .12s; }
+.options button:hover { border-color: var(--asks); }
+.options button[aria-pressed=true] { border-color: var(--asks); background: var(--asks-pale); font-weight: 600; box-shadow: inset 0 0 0 1px var(--asks); }
+.figure { font-size: clamp(38px, 5vw, 56px); line-height: 1; font-weight: 700; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.means { max-width: 60ch; }
+.contrast { background: var(--sunken); border-radius: 8px; padding: 12px 16px; max-width: 620px; display: flex; gap: 10px; align-items: baseline; }
+.contrast .key { position: relative; top: 1px; }
+
+table { border-collapse: collapse; }
+.data td, .data th { padding: 5px 24px 5px 0; text-align: left; font-size: 15px; border-bottom: 1px solid var(--line); }
+.data th { font-weight: 500; color: var(--ink-2); font-size: 14px; }
+.data td.num, .data th.num { text-align: right; padding-right: 0; padding-left: 24px; }
+
+.check { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+.check table { width: 100%; margin-top: 8px; }
+.check td, .check th { padding: 9px 16px 9px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); font-size: 15px; }
+.check th { font-weight: 500; font-size: 14px; color: var(--ink-2); }
+.check td:last-child, .check th:last-child { padding-right: 0; white-space: nowrap; }
+.ok { color: var(--good); font-weight: 600; } .no { color: var(--bad); font-weight: 600; }
+details { margin-top: 16px; }
+summary { cursor: pointer; font-size: 15px; color: var(--ink-2); }
+summary:hover { color: var(--ink); }
+pre { margin: 10px 0 0; background: var(--sunken); border-radius: 8px; padding: 14px 16px; font: 13px/1.55 ui-monospace, "Cascadia Code", Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+section.results { padding-top: 88px; }
+.results-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; margin-top: 28px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 15px; }
+.legend span { display: flex; align-items: center; gap: 8px; }
+.group { margin-top: 24px; }
+.group .name { font-weight: 600; } .group .name small { font-weight: 400; color: var(--ink-2); font-size: 14px; display: block; }
+.bar { display: flex; align-items: center; gap: 10px; margin-top: 6px; padding-right: 66px; }
+.fill { height: 20px; border-radius: 0 4px 4px 0; flex: none; }
+.fill.asks { background: var(--asks); } .fill.never { background: var(--never); }
+.bar b { font-weight: 600; margin-right: -66px; }
+.bar + .bar { margin-top: 2px; }
+.price { width: 100%; }
+.price td, .price th { padding: 11px 0 11px 16px; border-bottom: 1px solid var(--line); text-align: right; font-size: 15px; white-space: nowrap; }
+.price th { font-weight: 500; } .price thead th { color: var(--ink-2); font-size: 14px; }
+.price th:first-child { text-align: left; padding-left: 0; white-space: normal; }
+.notes { margin-top: 36px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+.notes p { margin-top: 6px; }
+footer.wrap { margin-top: 80px; padding-block: 0 56px; display: grid; gap: 6px; }
+
+@media (max-width: 900px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .picker { height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .list { display: none; }
+  .select-row { display: block; padding: 12px; }
+  .select-row select { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 16px; }
+  .stage { height: auto; overflow: visible; padding: 20px 16px 24px; }
+  .results-grid, .notes { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+}
+@media (max-width: 560px) {
+  .wrap { padding: 0 16px; }
+  header.wrap { padding-block: 28px 22px; }
+  .switch { display: flex; } .switch label { flex: 1; } .switch span { justify-content: center; padding: 9px 8px; }
+  .said { font-size: 22px; }
+  .check thead { display: none; } .check tr { display: grid; padding: 10px 0; border-bottom: 1px solid var(--line); } .check td { border: 0; padding: 1px 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Text-to-SQL that asks first</h1>
+  <p class="lead">Ask an AI for “revenue in November” and it picks one meaning of revenue and gives you a number. This engine works out every likely meaning, and asks you only when they give different answers.</p>
+  <p class="meta small"><span id="recorded"></span><a href="https://github.com/bishowlamichhane/Text-to-SQL-with-Clarification-Engine">Code and method on GitHub</a></p>
+</header>
+
+<main>
+<div class="wrap">
+  <div class="app">
+    <nav class="picker" aria-label="Test questions">
+      <div class="kinds" id="kinds"></div>
+      <div class="select-row"><select id="select" aria-label="Question"></select></div>
+      <ul class="list" id="list"></ul>
+    </nav>
+    <div class="stage" id="stage">
+      <div class="switch" role="radiogroup" aria-label="Version">
+        <label><input type="radio" name="sys" value="never"><span><i class="key never"></i>Never asks</span></label>
+        <label><input type="radio" name="sys" value="asks" checked><span><i class="key asks"></i>Asks first</span></label>
+      </div>
+      <div id="view" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<section class="results wrap">
+  <h2>What asking changes</h2>
+  <div class="results-grid">
+    <div>
+      <div class="legend"><span><i class="key never"></i>Never asks</span><span><i class="key asks"></i>Asks first</span></div>
+      <div id="bars"></div>
+    </div>
+    <div>
+      <h3>What asking costs</h3>
+      <table class="price"><thead><tr><th></th><th scope="col">Never asks</th><th scope="col">Asks first</th></tr></thead><tbody id="price"></tbody></table>
+    </div>
+  </div>
+  <div class="notes" id="notes"></div>
+</section>
+</main>
+
+<footer class="wrap small">
+  <p>Built by Bishow Lamichhane with Claude Opus 5.6, PostgreSQL and plain Python.</p>
+  <p>Data: <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce">Brazilian E-Commerce Public Dataset by Olist</a>, about 100,000 real orders from 2016 to 2018. The data and the results shown here are licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+</footer>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...kids.filter((k) => k !== null && k !== undefined));
+  return node;
+};
+const attr = (node, name, value) => (node.setAttribute(name, value), node);
+const KINDS = [
+  ["ambiguous", "Ambiguous", (i) => i.category === "ambiguous"],
+  ["clear", "Clear", (i) => i.category === "clear"],
+  ["unanswerable", "Not in the data", (i) => i.category === "unanswerable"],
+  ["mistakes", "Engine mistakes", (i) => i.mistake],
+];
+const state = { kind: "ambiguous", id: D.start, sys: "asks", pick: null };
+
+function format(value, column) {
+  if (value === null) return "–";
+  if (/^[0-9a-f]{32}$/.test(value)) return value.slice(0, 8) + "…";
+  if (value !== "" && !isNaN(value) && !/year/i.test(column || ""))
+    return Number(value).toLocaleString("en-US", Number.isInteger(+value) && !String(value).includes(".") ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return String(value);
+}
+const numeric = (v) => v !== null && v !== "" && !isNaN(v);
+const plain = (result) => result.rows.slice(0, 5).map((r) => r.map((v, i) => format(v, result.columns[i])).join(", ")).join("; ")
+  + (result.row_count > 5 ? "; …" : "");
+
+function resultView(result) {
+  if (result.rows.length === 1 && result.rows[0].length === 1)
+    return el("p", { className: "figure", textContent: format(result.rows[0][0], result.columns[0]) });
+  const isNum = result.columns.map((_, i) => result.rows.every((r) => numeric(r[i])));
+  const head = el("tr", {}, ...result.columns.map((c, i) => el("th", { textContent: c.replaceAll("_", " "), className: isNum[i] ? "num" : "" })));
+  const rows = result.rows.map((r) => el("tr", {}, ...r.map((v, i) => el("td", { textContent: format(v, result.columns[i]), className: isNum[i] ? "num" : "" }))));
+  const table = el("table", { className: "data" }, el("thead", {}, head), el("tbody", {}, ...rows));
+  return result.row_count > result.rows.length
+    ? el("div", {}, table, el("p", { className: "small", textContent: `First ${result.rows.length} of ${result.row_count} rows` })) : table;
+}
+const sqlView = (sql) => el("details", {}, el("summary", { textContent: "SQL" }), el("pre", {}, el("code", { textContent: sql })));
+const sentence = (t) => { t = t.trim(); t = t[0].toUpperCase() + t.slice(1); return /[.?!]$/.test(t) ? t : t + "."; };
+
+function render() {
+  const item = D.items.find((i) => i.id === state.id);
+  const run = item[state.sys];
+  const shown = D.items.filter(KINDS.find((k) => k[0] === state.kind)[2]);
+
+  $("kinds").replaceChildren(...KINDS.map(([key, name, test]) => {
+    const b = el("button", { type: "button", onclick: () => { state.kind = key; const first = D.items.filter(test); if (!first.includes(item)) select(first[0].id); else render(); } },
+      el("span", { textContent: name }), el("span", { textContent: D.items.filter(test).length }));
+    return attr(b, "aria-pressed", state.kind === key);
+  }));
+  $("list").replaceChildren(...shown.map((i) => {
+    const b = el("button", { type: "button", textContent: i.question, onclick: () => select(i.id) });
+    if (i.id === item.id) b.setAttribute("aria-current", "true");
+    return el("li", {}, b);
+  }));
+  $("select").replaceChildren(...shown.map((i) => el("option", { value: i.id, textContent: i.question, selected: i.id === item.id })));
+
+  const reply = el("div", { className: "reply" });
+  if (run.kind === "question") {
+    reply.append(el("p", { className: "ask", textContent: run.text }));
+    reply.append(el("div", { className: "options" }, ...run.options.map((o, i) =>
+      attr(el("button", { type: "button", textContent: sentence(o.label).replace(/\.$/, ""), onclick: () => { state.pick = i; render(); $("answer")?.scrollIntoView({ block: "nearest" }); } }), "aria-pressed", state.pick === i))));
+    if (state.pick !== null) {
+      const chosen = run.options[state.pick], other = item.never;
+      const box = el("div", { id: "answer", className: "reply answer" }, resultView(chosen.result));
+      if (other.kind === "answer") {
+        const same = plain(other.result) === plain(chosen.result);
+        box.append(el("p", { className: "contrast" }, el("i", { className: "key never" }),
+          el("span", { textContent: same ? "The version that never asks gives this answer too, because you meant what it guessed." : `The version that never asks would have told you ${plain(other.result)}.` })));
+      }
+      box.append(sqlView(chosen.sql));
+      reply.append(box);
+    }
+  } else if (run.kind === "answer") {
+    reply.append(resultView(run.result), el("p", { className: "means", textContent: sentence(run.text) }), sqlView(run.sql));
+  } else {
+    reply.append(el("p", { className: "ask", textContent: sentence(run.text) }));
+  }
+  const cost = `${run.seconds.toFixed(1)} seconds to this reply, $${run.cost.toFixed(4)} for the question`;
+  reply.append(el("p", { className: "small", textContent: cost }));
+
+  $("view").replaceChildren(el("p", { className: "said", textContent: item.question }), reply, checkView(item, run));
+}
+
+function checkView(item, run) {
+  const mark = (ok, yes, no) => el("span", { className: ok ? "ok" : "no", textContent: ok ? `✓ ${yes}` : `✗ ${no}` });
+  const box = el("div", { className: "check" });
+  if (item.category === "unanswerable") {
+    box.append(el("h3", { textContent: "Is that right?" }), el("p", {}, mark(run.kind === "refusal", "Yes. ", "No. "), "The data isn't in the database, so the right move is to say so."));
+    return box;
+  }
+  if (item.category === "clear") {
+    const o = run.outcomes[0];
+    box.append(el("h3", { textContent: "Is that right?" }), el("p", {}, mark(o.correct, "Yes. ", "No. "), `The right answer is ${plain(item.readings[0].gold)}.`,
+      run.kind === "question" ? " But the question was clear, so asking was a mistake." : ""));
+    return box;
+  }
+  const missed = state.sys === "asks" && run.kind === "answer";
+  box.append(el("h3", { textContent: "What the person could have meant" }));
+  if (missed) box.append(el("p", { textContent: "The engine should have asked here, and didn't." }));
+  box.append(el("table", {}, el("thead", {}, el("tr", {}, ...["Meaning", "Right answer", "This version"].map((t) => el("th", { textContent: t })))),
+    el("tbody", {}, ...item.readings.map((r, i) => el("tr", {},
+      el("td", { textContent: sentence(r.meant).replace(/\.$/, "") }), el("td", { textContent: plain(r.gold) }),
+      el("td", {}, mark(run.outcomes[i].correct, "Gets it right", "Gets it wrong")))))));
+  return box;
+}
+
+function select(id) { state.id = id; state.pick = null; history.replaceState(null, "", "#" + id); render(); $("stage").scrollTop = 0; }
+
+function results() {
+  const { never, asks } = D.summary, pct = (r) => (r.value * 100).toFixed(1) + "%";
+  $("recorded").textContent = `Replay of recorded runs on ${D.items.length} test questions, ${D.date}. Nothing on this page calls a model.`;
+  const groups = [
+    ["Ambiguous, averaged over every meaning", "accuracy", "ambiguous_any_reading"],
+    ["Ambiguous, the person means the most common one", "accuracy", "ambiguous_intended"],
+    ["Clear", "accuracy", "clear"], ["Not in the data, and says so", "accuracy", "unanswerable_declined"],
+  ];
+  $("bars").replaceChildren(...groups.map(([name, a, b]) => {
+    const n = never[a][b], y = asks[a][b];
+    const bar = (cls, r) => { const f = el("div", { className: "fill " + cls }); f.style.width = r.value * 100 + "%";
+      return attr(el("div", { className: "bar", title: `${cls === "asks" ? "Asks first" : "Never asks"}: ${+r.hits.toFixed(1)} of ${r.n}` }, f, el("b", { textContent: pct(r) })), "aria-label", `${cls === "asks" ? "Asks first" : "Never asks"} ${pct(r)}`); };
+    return el("div", { className: "group" }, el("p", { className: "name" }, name, el("small", { textContent: `Correct answers, ${n.n} questions` })), bar("never", n), bar("asks", y));
+  }));
+  const of = (r) => `${r.hits} of ${r.n}`, sec = (v) => v.toFixed(1) + " s", usd = (v) => "$" + v.toFixed(4);
+  const rows = [
+    ["Needless questions on clear items", of(never.clarification.unnecessary_on_clear), of(asks.clarification.unnecessary_on_clear)],
+    ["Asked when it should have", "Never", of(asks.clarification.recall)],
+    ["First reply, median", sec(never.first_response_seconds.p50), sec(asks.first_response_seconds.p50)],
+    ["First reply, 95th percentile", sec(never.first_response_seconds.p95), sec(asks.first_response_seconds.p95)],
+    ["Cost per question", usd(never.cost_usd.per_question), usd(asks.cost_usd.per_question)],
+    ["Cost per correct answer", usd(never.cost_usd.per_correct_answer), usd(asks.cost_usd.per_correct_answer)],
+  ];
+  $("price").replaceChildren(...rows.map((r) => el("tr", {}, attr(el("th", { textContent: r[0] }), "scope", "row"), el("td", { textContent: r[1] }), el("td", { textContent: r[2] }))));
+  const a = never.accuracy, c = asks.accuracy, cap = (D.ceiling * 100).toFixed(1);
+  const notes = [
+    ["A smarter model wouldn't close the gap", `One answer can't match two or three meanings, so a system that never asks can't score above ${cap}% on the first measure. It scored ${pct(a.ambiguous_any_reading)}. Its SQL isn't the problem.`],
+    ["Where the gain is smaller", `If people always mean the most common reading, never asking gets ${of(a.ambiguous_intended)} right, and asking gets ${of(c.ambiguous_intended)}.`],
+    ["What to keep in mind", `${a.ambiguous_intended.n} ambiguous questions is a small sample. They were written by the same AI model that is being tested, then reviewed by a person. The engine still missed ${c.ambiguous_intended.n - asks.clarification.recall.hits} of them, mostly about dates. See “Engine mistakes” above.`],
+  ];
+  $("notes").replaceChildren(...notes.map(([t, p]) => el("div", {}, el("h3", { textContent: t }), el("p", { textContent: p }))));
+}
+
+document.querySelectorAll("input[name=sys]").forEach((r) => (r.onchange = () => { state.sys = r.value; state.pick = null; render(); }));
+$("select").onchange = (e) => select(e.target.value);
+const wanted = location.hash.slice(1), found = D.items.find((i) => i.id === wanted);
+if (found) { state.id = found.id; state.kind = found.category; }
+results(); render();
+</script>
+</body>
+</html>

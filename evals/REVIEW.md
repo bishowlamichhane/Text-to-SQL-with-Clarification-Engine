@@ -3,7 +3,7 @@
 Dataset version `0f7517ddda`. For each question: could a real person mean each of these? Is the
 **bold** one what most people would mean? Is an obvious meaning missing?
 
-Reviewed by: _nobody yet_
+Reviewed by: Bishow, 2026-12-22, dataset version `0f7517ddda`: all 48 accepted, no changes
 
 | # | Question | Possible meanings and their answers |
 | --- | --- | --- |

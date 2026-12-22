@@ -14,40 +14,35 @@ because the 9-table schema fits in the prompt.
 | --- | --- | --- |
 | CP1 Test set and scorer | 120 questions, every gold query checked, oracle 100% and null 0% | **Reached** |
 | CP2 Baseline | Full dev run, failures read | **Reached** |
-| CP3 Clarification engine | Full dev run, failures read, issue 0003 settled | **Reached, except 0003** |
-| CP4 Test run | Bishow has reviewed the ambiguous labels; code committed; test run once per system | Waiting for Bishow |
-| CP5 Demo and case study | Replay page with a with/without switch, README, `SHOWCASE.md` | Not started |
-| CP6 Published | Pages live, short video, LinkedIn post up | Not started |
+| CP3 Clarification engine | Full dev run, failures read, issue 0003 settled | **Reached** |
+| CP4 Test run | Ambiguous labels reviewed, code committed, test run once per system | **Reached** |
+| CP5 Demo and case study | Replay page with a with/without switch, README, `SHOWCASE.md` | **Built**, waiting for the commit |
+| CP6 Published | Pages live, LinkedIn post up | Waiting for Bishow |
 
-## Latest eval (dev split, 60 questions, no prompt tuning)
+## Latest eval (test split, 60 questions, commit `f0bb73f`, run once)
 
-| | [Baseline](evals/results/20261222T143540-baseline-dev.json) | [Engine](evals/results/20261222T143602-engine-dev.json) |
+| | [Baseline](evals/results/20261222T153421-baseline-test.json) | [Engine](evals/results/20261222T153447-engine-test.json) |
 | --- | --- | --- |
-| Ambiguous, average over every reading | 46.9% | **93.8%** |
-| Ambiguous, user means the most common reading | 91.7% (22/24) | 100% (24/24) |
+| Ambiguous, average over every reading | 43.8% (also the ceiling without asking) | **82.6%** |
+| Ambiguous, most common reading | 70.8% (17/24) | **95.8%** (23/24) |
 | Clear | 100% (27/27) | 100% (27/27) |
 | Unanswerable, declined honestly | 100% (9/9) | 100% (9/9) |
-| Asked when it should have | never asks | 87.5% (21/24) |
+| Asked when it should have | never asks | 75.0% (18/24) |
 | Unnecessary questions on clear items | never asks | 3.7% (1/27) |
-| First response, p50 / p95 | 2.2 s / 4.1 s | 2.1 s / 6.9 s |
-| Cost per question | $0.0037 | $0.0059 |
+| First response, p50 / p95 | 1.7 s / 3.1 s | 2.2 s / 5.8 s |
+| Cost per question / per correct answer | $0.0038 / $0.0049 | $0.0065 / $0.0070 |
 
-How to read it:
-
-- 46.9% is also the **ceiling** on these questions for any system that never asks, because one answer can't match two
-  meanings. The baseline's SQL isn't the problem.
-- If the user always means the most common reading, the baseline is already at 91.7%. The gain there is 2 questions out of
-  24, too few to claim.
-- The gain in the first row is 46.9 points, 95% bootstrap interval 38.9 to 53.8, on 24 questions.
-- The questions were written by the same model family that is being tested. Bishow's review is the safeguard.
+- Gain on the first row: 38.9 points, 95% bootstrap interval 28.5 to 47.9 (24 questions). No question got worse.
+- Lower than on dev (46.9% to 93.8%), which is what a held-back split is for.
+- One test outcome (amb-001) was seen before this run, see issue 0003.
 
 ## Issues
 
 - [0001](docs/issues/0001-shared-memory-scored-as-wrong-answers.md) fixed: a full shared-memory segment was scored as a
   wrong answer.
 - [0002](docs/issues/0002-gold-sql-broke-our-own-convention.md) fixed: the gold SQL broke a rule we gave the models.
-- [0003](docs/issues/0003-engine-settles-the-usual-reading-itself.md) **open**: the engine sometimes settles the usual
-  reading itself.
+- [0003](docs/issues/0003-engine-settles-the-usual-reading-itself.md) closed as a known limit: the engine sometimes settles
+  the usual reading itself. The prompt fix caused too many needless questions and was undone.
 
 ## How to run
 
@@ -67,11 +62,9 @@ uv run python -m pytest
 
 ## Open questions for Bishow
 
-1. **Prompt change in issue 0003:** yes or no?
-2. **Review the 48 ambiguous questions** in [evals/REVIEW.md](evals/REVIEW.md).
-3. **The 3 M0 questions** in `docs/LEARNING.md` are still unanswered.
-4. **ADRs 0005-0008** need your own reasons before the mentor's review.
-5. **Code licence:** MIT for now. Keep it?
+1. **The 3 M0 questions** in `docs/LEARNING.md` are still unanswered.
+2. **ADRs 0005-0008** need your own reasons before the mentor's review.
+3. **Code licence:** MIT for now. Keep it?
 
 ## Open questions for the mentor
 
@@ -104,12 +97,10 @@ uv run python -m pytest
 ## Ready to commit
 
 Everything in `git status` (checked: no `.env`, no key, no data files). Suggested message:
-`Add the eval set, the baseline and the clarification engine`, with the body: "The eval set and scorer come first, so
-the with/without comparison is fair. Dev results for both systems are included, along with the two runs that exposed a
-contradiction in our own data notes (issue 0002)."
+`Add the final test results, the replay page and the case study`.
 
-Suggested tags after the test run: `v0-baseline`, `v2-clarify`.
+Suggested tag on `f0bb73f`: `v2-clarify` (it holds the code both test runs used, baseline included).
 
 ## Ready for mentor review: no
 
-Waiting for: the label review, the test run, Bishow's 3 M0 answers, and his reasons for ADRs 0005-0008.
+Waiting for: Bishow's 3 M0 answers and his reasons for ADRs 0005-0008.

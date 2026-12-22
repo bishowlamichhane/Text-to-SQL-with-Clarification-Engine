@@ -27,6 +27,9 @@ a click is answered at once from a query that has already run.
 - Slower on hard questions: p95 to the first response is 6.9 s instead of 4.1 s. The median is the same, about 2.1 s.
 - It can only ask about readings it thinks of. It missed 3 of 24 ambiguous questions.
 
+On the test split ([run](../../evals/results/20261222T153447-engine-test.json)): $0.0065 against $0.0038, p95 5.8 s against 3.1 s, 6 of 24 missed, 1 of 27 needless
+questions.
+
 ## We'll know this was wrong if…
 
 The unnecessary-question rate on clear questions goes above 10%, or the missed ambiguous questions stop being rare.

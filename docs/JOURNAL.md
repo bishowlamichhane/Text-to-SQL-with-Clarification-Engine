@@ -133,3 +133,14 @@ Then M0 goes to the mentor. M1 after that.
 - Check the scorer with a system that must be right and one that must be wrong before paying for a real run.
 - On ambiguous questions the baseline scored exactly the ceiling for a system that never asks (46.9%). Its SQL is fine. The
   missing piece is information only the user has.
+
+**Later the same day**
+
+- Bishow committed and pushed `f0bb73f`, accepted all 48 ambiguous labels, and approved trying the prompt change from
+  issue 0003.
+- The change caught 2 more ambiguous questions but asked 4 more needless ones (1 to 5 of 27), above the 10% limit written
+  in ADR 0007 before the run. Keeping it or not is Bishow's call. API spend so far: $1.79.
+- The changed prompt was undone. The final test ran once per system on the committed code: 43.8% to 82.6% on ambiguous
+  questions averaged over every meaning, 17 to 23 of 24 when the person means the most common one.
+- Built the replay page, the README chart, a 40-second video and the case study. The page's first version had layout faults
+  that only showed in screenshots, so pages get looked at, not just tested. API spend so far: $2.42.

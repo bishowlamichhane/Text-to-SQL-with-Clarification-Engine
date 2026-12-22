@@ -321,9 +321,11 @@ measured.
   Goal: publish this project on LinkedIn with a real result and a demo. Roadmap and checkpoints: `STATUS.md`.
 - **Order changed for the first public version:** M1, M2 and M4 first, then the demo and the post. M3 (schema RAG) and
   most of M5 come after the post: 9 tables fit in the prompt.
-- **Built:** the eval set (120 items), the harness, the baseline, the clarification engine, the live command.
-- **Prompts change only for a behaviour Bishow has confirmed.** `docs/issues/0003` waits for his OK.
-- **The test split has not been run.** Before it is: Bishow reviews `evals/REVIEW.md` and commits the code.
+- **Built:** the eval set (120 items), the harness, the baseline, the clarification engine, the live command, the replay page
+  (`docs/index.html`, built by `t2s.demo.build`), the video and the README case study.
+- **The test split was run once per system on 22 Dec** (43.8% to 82.6%). Don't tune against it.
+- **Prompts change only for a behaviour Bishow has confirmed.**
+- **Left:** publish (Pages, LinkedIn), Bishow's 3 M0 answers, his reasons for ADRs 0005-0008, then the mentor's review.
 - API spend is capped by `T2S_BUDGET_USD` (default $5). Check it with `uv run python -m t2s.spend`.
 - Bishow wants to learn LangChain and LangGraph too. An optional "rebuild the clarify loop in LangGraph and compare"
   experiment is noted in ADR 0004.

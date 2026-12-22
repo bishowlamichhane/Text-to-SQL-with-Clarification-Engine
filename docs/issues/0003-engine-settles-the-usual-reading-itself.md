@@ -2,7 +2,7 @@
 
 - **Found:** 2026-12-22, error analysis of the second dev run
   ([engine](../../evals/results/20261222T143602-engine-dev.json))
-- **Status:** open. The fix changes a prompt, so it waits for Bishow's OK
+- **Status:** closed as a known limit. The fix was tried on dev, broke our limit for needless questions, and was undone
 
 ## Symptom
 
@@ -25,11 +25,29 @@ The prompt says "Most questions have exactly one reading: then list one." The mo
 less usual reading. It doesn't need to: listing an extra reading costs little, because the engine only asks when the
 results differ.
 
-## Proposed fix (not applied)
+## Fix tried
 
 Replace that sentence with: "If one reading is more usual but a colleague could still mean another, list both: the user
 is only asked when the answers differ. If the question really has one reading, list one."
 
-## What to watch
+## Result (dev split)
 
-Unnecessary questions on clear items (now 1 of 27) and cost per question (now $0.0059) could both go up.
+| | [Original prompt](../../evals/results/20261222T143602-engine-dev.json) | [Changed prompt](../../evals/results/20261222T144904-engine-dev.json) |
+| --- | --- | --- |
+| Ambiguous, average over every reading | 93.8% (22.5/24) | 97.9% (23.5/24) |
+| Asked when it should have | 21/24 | 23/24 |
+| **Unnecessary questions on clear items** | **1/27 (3.7%)** | **5/27 (18.5%)** |
+| Cost per question | $0.0059 | $0.0067 |
+| First response, p50 | 2.1 s | 2.9 s |
+
+- It now asks about amb-008 and amb-022, but still not about amb-003, the "orders in a period" case that started this.
+- It also asks needless questions, for example "How many orders have no review?" -> "Should an order with only a star
+  score count as having no review?"
+- [ADR 0007](../decisions/0007-ask-only-when-readings-disagree.md) set the limit before this run: above 10% unnecessary
+  questions means the policy is wrong. 18.5% breaks it, so the project session recommended going back to the original.
+
+## Decision
+
+Bishow left the choice to the project session ("do whatever u think is fine", 22 Dec). The original prompt was restored, and the
+final test ran on it. On test the engine missed 6 of 24 ambiguous questions ([run](../../evals/results/20261222T153447-engine-test.json)), 4 of them about dates or
+periods. Listed as a limit in the README.
