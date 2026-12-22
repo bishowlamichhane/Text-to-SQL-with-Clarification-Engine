@@ -11,6 +11,8 @@ differ.
 
 ![One question with two right answers, first without asking, then with one clarifying question](docs/media/demo.gif)
 
+[Watch the full video with sound](docs/media/demo.mp4) (one minute, AI voice).
+
 ## Result
 
 ![24 ambiguous questions as columns, one square per meaning. Green means you get the number you meant. Without asking, one square per column is green. With asking, most are](docs/results.svg)

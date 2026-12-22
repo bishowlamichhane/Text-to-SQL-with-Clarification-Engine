@@ -16,7 +16,7 @@ because the 9-table schema fits in the prompt.
 | CP2 Baseline | Full dev run, failures read | **Reached** |
 | CP3 Clarification engine | Full dev run, failures read, issue 0003 settled | **Reached** |
 | CP4 Test run | Ambiguous labels reviewed, code committed, test run once per system | **Reached** |
-| CP5 Demo and case study | Replay page, video, README, `SHOWCASE.md` | **Live.** Page redesigned on 22 Dec, waiting for the commit |
+| CP5 Demo and case study | Replay page, video, README, `SHOWCASE.md` | **Live.** Page redesigned on 22 Dec; the video with the voice is waiting for the commit |
 | CP6 Published | Pages live, LinkedIn post up | Waiting for Bishow |
 
 ## Latest eval (test split, 60 questions, commit `f0bb73f`, run once)
@@ -97,7 +97,7 @@ uv run python -m pytest
 ## Ready to commit
 
 Everything in `git status` (checked: no `.env`, no key, no data files). Suggested message:
-`Redesign the replay page as a one-page story and re-record the demo`.
+`Add a voiceover to the demo video`.
 
 Suggested tag on `f0bb73f`: `v2-clarify` (it holds the code both test runs used, baseline included).
 

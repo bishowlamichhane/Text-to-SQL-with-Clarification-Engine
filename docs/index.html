@@ -264,7 +264,7 @@ footer p + p { margin-top: 8px; }
 <footer>
   <div class="wrap">
     <div>
-      <p>Built by Bishow Lamichhane with Python, PostgreSQL and Claude.</p>
+      <p>Built by Bishow Lamichhane with Python, PostgreSQL.</p>
       <p><a href="https://github.com/bishowlamichhane/Text-to-SQL-with-Clarification-Engine">Code, method and every decision on GitHub</a></p>
     </div>
     <div>
@@ -475,7 +475,7 @@ function ending() {
     ["It’s a small test", `${recall.n} questions with several meanings, written by the same AI model that is being tested. A person then checked each of them. One result was seen before the final run.`],
   ];
   $("limits").append(...notes.map(([t, p]) => el("div", {}, el("h3", { textContent: t }), el("p", { textContent: p }))));
-  $("recorded").textContent = `A replay of runs recorded on ${D.date}. Nothing on this page calls an AI.`;
+  $("recorded").textContent = ``;
 }
 
 hero(); rules(); test(); ending();

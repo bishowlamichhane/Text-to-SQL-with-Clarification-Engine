@@ -153,3 +153,6 @@ answers the 3 M0 questions. Then M0 goes to the mentor. M1 after that.
   read. Third version: opens with products sold in 2017 (50,864 items or 17,273 different products), drawn as things you can
   count. The versions are now called "without asking" and "asking first", and dollar amounts became a ratio. What we learned:
   the first example has to need no explaining, and its numbers mustn't raise a question of their own.
+- Bishow asked for a voiceover. Nine short lines made with Fish Audio's own "Miles" voice (free plan, personal use), one
+  clip per scene, so each scene lasts as long as its line. Checked by transcribing every clip and by measuring that speech
+  starts within about 0.1 s of its caption. The captions are the spoken words, because most feeds play videos muted.

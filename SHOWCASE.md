@@ -48,5 +48,6 @@ Reproduce: `uv run python -m t2s.evals.run --system baseline --split test`, then
 | Pydantic | Checking the shape of every model reply |
 | sqlglot | Checking the SQL before it runs |
 | pytest, ruff, uv | Tests, linting, pinned installs |
+| Fish Audio | The voice in the video. It is an AI voice ("Miles"), not a recording of a person |
 
 "What each taught me" is for Bishow to add in his own words.
